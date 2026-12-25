@@ -33,7 +33,6 @@ Mantén el panel de Pelusa Studio abierto. En OBS, añade una fuente **Navegador
 - [Dispositivos, calibración de voz, gestos y OBS](docs/GUIA.md)
 - [Cómo crear y preparar un personaje con ayuda de IA](docs/CREAR-PERSONAJE.md)
 - [Pruebas y creación de paquetes](https://github.com/MauricioPerera/pelusa-studio/blob/main/tests/README.md)
-- [Componentes de terceros y sus licencias](vendor/AVISOS.md)
 
 El servidor escucha en `127.0.0.1`. El audio y el video se procesan en tu equipo. Los personajes importados se guardan en `.pelusa/` y los perfiles y preferencias en el navegador. Para cambiar de equipo, exporta el ZIP del personaje, el JSON del perfil y el WAV de calibración.
 
@@ -44,3 +43,7 @@ Desde la raíz del repositorio puedes comprobar la voz, la mezcla de movimientos
 ```sh
 node --test tests/dsp.test.mjs tests/mixer.test.mjs tests/tracking.test.mjs
 ```
+
+## Licencia
+
+Pelusa Studio se distribuye bajo la [licencia MIT](LICENSE). Los [componentes de terceros](vendor/AVISOS.md) conservan sus respectivas licencias.

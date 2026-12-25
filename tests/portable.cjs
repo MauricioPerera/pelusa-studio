@@ -9,6 +9,7 @@ const {setTimeout:sleep}=require('node:timers/promises')
 const crypto=require('node:crypto')
 ;(async()=>{
   const zip=await JSZip.loadAsync(fs.readFileSync('dist/Pelusa-Studio-Windows-x64.zip'),{checkCRC32:true})
+  assert.deepEqual(await zip.file('LICENSE').async('nodebuffer'),fs.readFileSync('LICENSE'))
   fs.mkdirSync('build',{recursive:true})
   const cwd=fs.mkdtempSync(path.resolve('build','Pelusa prueba '))
   const files=Object.keys(zip.files)

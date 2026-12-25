@@ -26,7 +26,7 @@ if(!process.argv.includes('--template')){
  const release=new JSZip()
  const include=file=>release.file(file,read(file),stamp)
  const walk=(dir,ext)=>fs.readdirSync(dir).filter(file=>ext.test(file)).sort().forEach(file=>include(join(dir,file).replaceAll('\\','/')))
- for(const file of ['server.cjs','studio-launch.cjs','Pelusa Studio.cmd','Pelusa OBS.cmd','README.md','index.html','obs.html','vision-local.js',
+ for(const file of ['server.cjs','studio-launch.cjs','Pelusa Studio.cmd','Pelusa OBS.cmd','README.md','LICENSE','index.html','obs.html','vision-local.js',
    'puppet-closed.png','blink.png','neutral.png','a.png','e.png','i.png','o.png','u.png'])include(file)
  for(const file of files)include(folder+file)
  for(const doc of ['CREAR-PERSONAJE.md','GUIA.md','Miso.zip','Miso-IA.zip','demo.webp'])include('docs/'+doc)
