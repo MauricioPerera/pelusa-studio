@@ -2,37 +2,47 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const path=require('node:path')
-const {execFileSync,spawn}=require('node:child_process')
+const {execFileSync}=require('node:child_process')
 const JSZip=require('../vendor/jszip.min.js')
-const {once}=require('node:events')
-const {setTimeout:sleep}=require('node:timers/promises')
 const crypto=require('node:crypto')
 ;(async()=>{
-  const zip=await JSZip.loadAsync(fs.readFileSync('dist/Pelusa-Studio-Windows-x64.zip'),{checkCRC32:true})
+  const zip=await JSZip.loadAsync(fs.readFileSync(process.argv[2]||'dist/Pelusa-Studio-Windows-x64.zip'),{checkCRC32:true})
   assert.deepEqual(await zip.file('LICENSE').async('nodebuffer'),fs.readFileSync('LICENSE'))
   fs.mkdirSync('build',{recursive:true})
-  const cwd=fs.mkdtempSync(path.resolve('build','Pelusa prueba '))
+  const root=fs.mkdtempSync(path.resolve('build','Pelusa portátil '))
+  const cwd=path.join(root,'app')
   const files=Object.keys(zip.files)
-  assert.ok(files.every(file=>!file.startsWith('.')&&!file.includes('..')&&!file.includes('\\')&&!/\.(mp4|wav|csv|jpg)$/i.test(file)))
+  assert.deepEqual(files.filter(file=>!file.startsWith('app/')).sort(),['LEEME.txt','LICENSE','Pelusa Studio.cmd'])
+  assert.ok(files.every(file=>!file.split('/').some(part=>part.startsWith('.'))&&!file.includes('\\')&&!/\.(mp4|wav|csv|jpg)$/i.test(file)))
+  assert.deepEqual(files.filter(file=>/\.(exe|cmd|bat|ps1)$/i.test(file)).sort(),['Pelusa Studio.cmd','app/runtime/node.exe'])
   const {generic}=await import('../scripts/defaults.mjs')
-  assert.equal(await zip.file('profile.js').async('text'),'const profile = '+JSON.stringify(generic())+'\n')
+  assert.equal(await zip.file('app/profile.js').async('text'),'const profile = '+JSON.stringify(generic())+'\n')
   for(const file of files){
-    const dest=path.resolve(cwd,file)
-    assert.ok(dest.startsWith(cwd+path.sep))
+    const dest=path.resolve(root,file)
+    assert.ok(dest.startsWith(root+path.sep))
     fs.mkdirSync(path.dirname(dest),{recursive:true})
     fs.writeFileSync(dest,await zip.file(file).async('nodebuffer'))
   }
   const exe=path.join(cwd,'runtime/node.exe')
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(cwd,'vendor/hand_landmarker.task'))).digest('hex'),
     'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1')
-  assert.ok(files.includes('studio/manos.png')&&files.includes('studio/hand-worker.mjs'))
+  assert.ok(files.includes('app/studio/manos.png')&&files.includes('app/studio/hand-worker.mjs'))
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex'),'b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3')
   assert.equal(execFileSync(exe,['--version'],{cwd,windowsHide:true}).toString().trim(),'v24.16.0')
   console.log('✓ Windows x64 ·',files.length,'archivos · sin tomas ni perfil personal')
-  const proc=spawn(exe,['-e',"import('./studio/server.mjs').then(m=>m.serve(17865))"],{cwd,windowsHide:true,stdio:['ignore','pipe','inherit']})
+  // Exercise the actual double-click entry point without relying on a system Node.js.
+  const env={...process.env,PELUSA_PORT:'17865',PELUSA_NO_BROWSER:'1'}
+  for(const key of Object.keys(env))if(/^(path|node_path|node_options)$/i.test(key))delete env[key]
+  env.Path=path.join(process.env.SystemRoot,'System32')
+  const start=()=>execFileSync(process.env.ComSpec,['/d','/s','/c','""Pelusa Studio.cmd""'],{
+    cwd:root,env,windowsHide:true,windowsVerbatimArguments:true,encoding:'utf8',timeout:30000,input:''
+  })
+  const pid=Number(start().match(/^PELUSA_PID=(\d+)/m)?.[1])
+  assert.ok(pid>0,'Se necesita el puerto 17865 libre para la prueba de arranque')
   let browser
   try{
-    await Promise.race([once(proc.stdout,'data'),once(proc,'exit').then(()=>{throw Error('Fallo al iniciar')})])
+    assert.doesNotMatch(start(),/PELUSA_PID=/,'El segundo arranque debe reutilizar el servidor local')
+    console.log('✓ Pelusa Studio.cmd inicia y reutiliza el servidor sin Node.js en el PATH')
     const origin='http://127.0.0.1:17865'
     const ping=async path=>fetch(origin+path)
     assert.equal(await (await ping('/api/version')).text(),'pelusa-studio-2')
@@ -42,7 +52,7 @@ const crypto=require('node:crypto')
     assert.equal((await fetch(origin+'/api/active',{method:'POST',body:'{"id":"miso"}'})).status,403)
     const options={method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify([12,1,0,0,0,0,0,0,0])}
     assert.equal((await fetch(origin+'/pose',options)).status,400)
-    browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
+    browser=await chromium.launch({channel:process.env.PELUSA_BROWSER||'chrome',args:['--mute-audio','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
     const ctx=await browser.newContext({viewport:{width:1440,height:900}})
     const errors=[]
     const hosts=new Set()
@@ -83,7 +93,7 @@ const crypto=require('node:crypto')
     console.log('✓ Paquete aislado · plantilla, cámara, audio, manos, demo, URL transparente y funcionamiento sin peticiones externas')
   }finally{
     await browser?.close()
-    proc.kill()
-    console.log('QA portátil',cwd)
+    process.kill(pid)
+    console.log('QA portátil',root)
   }
 })().catch(e=>{console.error(e);process.exitCode=1})

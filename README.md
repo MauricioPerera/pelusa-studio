@@ -2,11 +2,23 @@
 
 Convierte tu voz y tus gestos en la actuación de un personaje 2D para OBS. Pelusa Studio funciona en tu equipo, con el micrófono y la cámara que elijas. Incluye dos personajes, **Pelusa** y **Miso**.
 
+**[Descargar Pelusa Studio para Windows x64 (ZIP portátil)](https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip)** · [Ver versiones](https://github.com/MauricioPerera/pelusa-studio/releases)
+
 ![Pelusa y Miso mueven la cabeza, guiñan un ojo y saludan con las manos](docs/demo.webp)
 
-## Primeros pasos
+## Windows x64 sin instalación
 
-Necesitas [Node.js](https://nodejs.org/) 22 o superior y Chrome o Edge. Los modelos de seguimiento y las bibliotecas necesarias para usar el estudio están incluidos.
+1. Descarga **Pelusa-Studio-Windows-x64.zip** desde el enlace de arriba.
+2. Haz clic derecho en el ZIP, elige **Extraer todo** y guarda la carpeta en un lugar donde puedas escribir.
+3. Abre **Pelusa Studio.cmd** con doble clic. Mantén la carpeta `app` junto al archivo de inicio.
+
+La versión portátil incluye Node.js y los modelos de seguimiento. Usa Microsoft Edge o Google Chrome del equipo. Si la ventana no aparece, abre [el panel local](http://127.0.0.1:17843/) en uno de esos navegadores.
+
+Para probarlo sin cámara ni micrófono, ve a **Estudio → Cámara → Gestos y movimiento → Demo**. Mantén pulsada una vocal del teclado para probar la boca.
+
+## Ejecutar desde el código fuente
+
+Para trabajar con el repositorio o los archivos **Source code** de GitHub, usa [Node.js](https://nodejs.org/) 22 o superior y Chrome o Edge.
 
 ```sh
 git clone https://github.com/MauricioPerera/pelusa-studio.git
@@ -14,9 +26,7 @@ cd pelusa-studio
 node server.cjs
 ```
 
-Abre [Pelusa Studio](http://127.0.0.1:17843/) en el navegador. Para probarlo sin cámara ni micrófono, ve a **Estudio → Cámara → Gestos y movimiento → Demo**. Mantén pulsada una vocal del teclado para probar la boca.
-
-También puedes descargar [el ZIP del repositorio](https://github.com/MauricioPerera/pelusa-studio/archive/refs/heads/main.zip) y extraerlo. En Windows, con Node.js instalado, abre **Pelusa Studio.cmd**. Si ya tienes la edición portátil para Windows x64, el ejecutable de Node.js viene incluido.
+Abre [Pelusa Studio](http://127.0.0.1:17843/) en el navegador. Las bibliotecas necesarias están incluidas.
 
 ## Dale vida al personaje
 
@@ -34,7 +44,7 @@ Mantén el panel de Pelusa Studio abierto. En OBS, añade una fuente **Navegador
 - [Cómo crear y preparar un personaje con ayuda de IA](docs/CREAR-PERSONAJE.md)
 - [Pruebas y creación de paquetes](https://github.com/MauricioPerera/pelusa-studio/blob/main/tests/README.md)
 
-El servidor escucha en `127.0.0.1`. El audio y el video se procesan en tu equipo. Los personajes importados se guardan en `.pelusa/` y los perfiles y preferencias en el navegador. Para cambiar de equipo, exporta el ZIP del personaje, el JSON del perfil y el WAV de calibración.
+El servidor escucha en `127.0.0.1`. El audio y el video se procesan en tu equipo. Los personajes importados se guardan en `.pelusa/` (`app/.pelusa/` en la edición portátil) y los perfiles y preferencias en el navegador. Para cambiar de equipo, exporta el ZIP del personaje, el JSON del perfil y el WAV de calibración.
 
 ## Pruebas rápidas
 

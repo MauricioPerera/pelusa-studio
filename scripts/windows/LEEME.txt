@@ -1,0 +1,38 @@
+PELUSA STUDIO  |  Windows x64
+
+INICIO
+
+1. Haz clic derecho en Pelusa-Studio-Windows-x64.zip y elige Extraer todo.
+2. Abre Pelusa Studio.cmd con doble clic desde la carpeta extraída.
+   Conserva la carpeta app junto al archivo de inicio.
+3. El estudio se abre en Chrome o Edge. Si no aparece la ventana, abre
+   http://127.0.0.1:17843/ en uno de esos navegadores.
+
+Node.js y los modelos de seguimiento vienen incluidos. El análisis del
+micrófono y de la cámara se realiza en tu equipo.
+
+PRIMERA PRUEBA
+
+En Estudio, abre Cámara > Gestos y movimiento > Demo. Mantén pulsada
+una vocal (A, E, I, O, U) para mover la boca sin usar el micrófono.
+
+Para usar tus dispositivos, enciende Micrófono y Cámara, concede permiso
+y elige las entradas. Mira al frente con los ojos abiertos y pulsa Centrar.
+En Voz puedes calibrar el micrófono con una grabación de 12 segundos.
+
+OBS (OPCIONAL)
+
+Mantén abierto el panel. Añade una fuente Navegador de 1080 x 1080 con
+http://127.0.0.1:17843/obs.html y colócala sobre la captura de pantalla.
+Para que se oiga tu voz, añade el micrófono al mezclador de OBS.
+
+DATOS Y AYUDA
+
+Los personajes importados se guardan en app/.pelusa. Los perfiles y
+las preferencias se guardan en el navegador. Exporta tus personajes y
+perfiles antes de cambiar de equipo o reemplazar la carpeta.
+
+Guía de uso                 app/docs/GUIA.md
+Crear un personaje con IA   app/docs/CREAR-PERSONAJE.md
+Licencias de terceros       app/vendor/AVISOS.md
+Proyecto y actualizaciones  https://github.com/MauricioPerera/pelusa-studio

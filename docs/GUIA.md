@@ -2,7 +2,7 @@
 
 ## Primera sesión
 
-1. Guarda el proyecto en una carpeta donde puedas escribir. Si lo descargaste de GitHub, instala Node.js 22 o superior, ejecuta `node server.cjs` desde la carpeta principal y abre http://127.0.0.1:17843/ en Chrome o Edge. Si tienes el paquete portátil para Windows x64, descomprímelo completo y abre **Pelusa Studio.cmd**.
+1. En Windows x64, descarga **Pelusa-Studio-Windows-x64.zip**, elige **Extraer todo** y abre **Pelusa Studio.cmd** desde la carpeta extraída. La edición portátil incluye Node.js. Si usas el código fuente, ejecuta `node server.cjs` con Node.js 22 o superior y abre http://127.0.0.1:17843/ en Chrome o Edge.
 2. En **Estudio**, enciende el interruptor de **Micrófono** y concede permiso. Elige la entrada por su nombre. Algunos navegadores muestran los nombres solo tras conceder permiso. Habla y busca movimiento en el medidor.
 3. Enciende **Cámara**, selecciona la webcam y mira al frente. Pulsa **Centrar** con ambos ojos abiertos. La cámara controla la cabeza, la mirada, los párpados y las manos. La boca usa el micrófono. Puedes utilizar ambos canales de forma independiente.
 4. Usa **Voz** para adaptar el detector y **Personajes** para cambiar de avatar o importar un ZIP.
@@ -70,7 +70,7 @@ Copia la dirección de **Salida OBS**. Añade **Navegador** en la escena, desact
 
 OBS recibe los movimientos y el personaje activo por el servidor de este equipo. Para escuchar tu voz en la transmisión debes añadir la entrada de audio en el mezclador de OBS. El indicador «OBS conectado» cuenta clientes de la URL transparente, incluida una pestaña normal que la muestre. No confirma que estés emitiendo.
 
-La imagen de la cámara y el audio de calibración se procesan en la página. Las grabaciones permanecen en memoria hasta cerrar, descartar o sustituir la toma. Los perfiles y las preferencias se guardan en el almacenamiento del navegador. Los personajes importados se guardan en `.pelusa` junto al programa. La carpeta es local a esa instalación. Guarda copias ZIP antes de moverla. Los perfiles pueden contener rasgos derivados de tu voz. Decide con quién compartirlos.
+La imagen de la cámara y el audio de calibración se procesan en la página. Las grabaciones permanecen en memoria hasta cerrar, descartar o sustituir la toma. Los perfiles y las preferencias se guardan en el almacenamiento del navegador. Los personajes importados se guardan en `app/.pelusa` en la edición portátil y en `.pelusa` al ejecutar el código fuente. Guarda copias ZIP antes de moverlos. Los perfiles pueden contener rasgos derivados de tu voz. Decide con quién compartirlos.
 
 Si dos paneles envían posturas simultáneas, conserva abierto solo el que vayas a usar. Cada canal da prioridad al panel nuevo que lo haya activado en último lugar. Si no hay señal, elige un dispositivo físico en lugar de un cable virtual. Si la cámara está ocupada, desactiva la captura directa de esa webcam en otras aplicaciones. Si acabas de actualizar, reinicia el servidor local y recarga tanto el panel del estudio como la fuente Navegador en OBS.
 
