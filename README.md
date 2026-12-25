@@ -2,9 +2,19 @@
 
 Convierte tu voz y tus gestos en la actuación de un personaje 2D para OBS. Pelusa Studio funciona en tu equipo, con el micrófono y la cámara que elijas. Incluye dos personajes, **Pelusa** y **Miso**.
 
-**[Probar la demo interactiva](https://mauricioperera.github.io/pelusa-studio/)** · [Descargar para Windows x64 (ZIP portátil)](https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip) · [Ver versiones](https://github.com/MauricioPerera/pelusa-studio/releases)
+**[Probar con mi voz y mi cámara](https://mauricioperera.github.io/pelusa-studio/#demo)** · [Descargar para Windows x64 (ZIP portátil)](https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip) · [Ver versiones](https://github.com/MauricioPerera/pelusa-studio/releases)
 
 ![Pelusa y Miso mueven la cabeza, guiñan un ojo y saludan con las manos](docs/demo.webp)
+
+## Probar en el navegador
+
+Abre la [demo](https://mauricioperera.github.io/pelusa-studio/#demo) en Chrome o Edge actualizado. Puedes probar los gestos con los botones o activar **Micrófono** y **Cámara** por separado. Acepta el permiso de cada dispositivo que quieras usar.
+
+- Habla para mover la boca de los dos personajes. En **Ajustes** puedes elegir las entradas y cambiar la sensibilidad del micrófono.
+- Mira al frente con los ojos abiertos y pulsa **Centrar**. Prueba a inclinar la cabeza, guiñar un ojo o levantar la mano. La primera vez que actives la cámara, el navegador cargará los modelos de seguimiento.
+- Toca a Pelusa o a Miso para verlo solo. Pulsa **Ver a los dos** para volver al dúo.
+
+El audio y el video se procesan en tu navegador. La demo no los graba ni los envía. Al pausar, cambiar de pestaña o dejar la demo fuera de la pantalla, se apagan los dispositivos. Para transmitir en OBS, usa el estudio de escritorio.
 
 ## Windows x64 sin instalación
 

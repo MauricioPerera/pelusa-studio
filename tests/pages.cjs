@@ -8,14 +8,15 @@ const prefix='/pelusa-studio/'
 const latest='https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip'
 const mime={
   '.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
-  '.woff2':'font/woff2','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg'
+  '.woff2':'font/woff2','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg',
+  '.gz':'application/gzip'
 }
 async function servePages(){
   const server=http.createServer((req,res)=>{
     const route=new URL(req.url,'http://127.0.0.1').pathname
     const name=route.slice(prefix.length)||'index.html'
     const type=mime[path.extname(name)]
-    if(!route.startsWith(prefix)||!type||!/^(web\/)?[\w.-]+$/.test(name))return res.writeHead(404).end()
+    if(!route.startsWith(prefix)||!type||!/^(web\/(vision\/)?)?[\w.-]+$/.test(name))return res.writeHead(404).end()
     const stream=fs.createReadStream(path.join('docs',name))
     stream.once('error',()=>res.writeHead(404).end())
     stream.once('open',()=>{res.writeHead(200,{'Content-Type':type});stream.pipe(res)})
@@ -41,6 +42,7 @@ async function check(browser,url){
   await page.goto(url)
   await page.waitForSelector('#demo.ready')
   await page.evaluate(()=>document.fonts.ready)
+  assert.equal(await page.locator('#live [role="switch"][aria-checked=false]').count(),2)
   assert.deepEqual(await page.locator('a[href$=".exe"],a[href*="/download/"]').evaluateAll(links=>links.map(a=>a.href)),[latest,latest])
   assert.equal(await page.evaluate(()=>new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size===document.querySelectorAll('[id]').length),true)
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('a[href^="#"]')].every(el=>document.querySelector(el.hash))))
@@ -104,6 +106,8 @@ async function check(browser,url){
     assert.deepEqual(result,{width,lines:2},'Layout at '+width)
   }
   assert.equal(await page.evaluate(()=>window.deviceRequests),0)
+  assert.deepEqual(await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>
+    /\/vision\/|vision-worker|voice-worklet|camera\.js/.test(r.name)).map(r=>r.name)),[])
   await ctx.close()
   assert.deepEqual(errors,[])
   console.log('✓ Descarga estable, dirección OBS, ampliación, FAQ y 13 anchos sin accesos a dispositivos')

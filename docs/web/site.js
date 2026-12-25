@@ -1,3 +1,5 @@
+import {liveInputs} from './live.js'
+
 const $=selector=>document.querySelector(selector)
 const player=$('#demo')
 const motion=$('#motion')
@@ -8,7 +10,7 @@ const actions=[...document.querySelectorAll('[data-action]')]
 const performers=[...document.querySelectorAll('[data-actor]')]
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x))
 
-// Load the two small sprite sheets, never the studio's device or tracking code.
+// The animated preview works before and independently of device permissions.
 async function actor(button,{specs,movement}){
   const id=button.dataset.actor
   const {manifest,rects}=specs[id]
@@ -32,13 +34,18 @@ function animate(cast,render){
   const gaze={x:0,y:0,until:0}
   let mode='duo',active='',elapsed=0,clock=0,last=0,frame=0,showing=true
   let paused=reduced.matches
+  const live=liveInputs(()=>{
+    active=''
+    actions.forEach(button=>button.classList.remove('active'))
+    if(paused)setPaused(false)
+  })
 
-  function pose(actor,index){
+  function pose(actor,index,{voice,video}){
     const blue=actor.id==='pelusa',sign=blue?-1:1
     const time=clock+index*1.36
     const looking=!paused&&clock<gaze.until
     const loop=clock%14
-    const wave=active==='wave'?elapsed:!active&&!paused?loop-(blue?0:6.2):-1
+    const wave=active==='wave'?elapsed:!active&&!paused&&!live.active()?loop-(blue?0:6.2):-1
     const hello=wave>=0&&wave<1.87
     const winking=active==='wink'?elapsed-index*.08:-1
     const wink=clamp(Math.min(winking*6,(.85-winking)*6))
@@ -46,8 +53,8 @@ function animate(cast,render){
     const blinkPhase=time%(blue?4.25:3.52)
     const blink=paused||wink?0:clamp((.105-Math.abs(blinkPhase-2.85))*15)
     const t=elapsed+(blue?0:.135)
-    const mouth=talking?vowels[Math.floor(t*8)]||'':hello&&wave<1.36?'a':''
-    const hands=[null,null]
+    const mouth=talking?vowels[Math.floor(t*8)]||'':voice?voice.key:hello&&wave<1.36?'a':''
+    const hands=video?.hands.slice()||[null,null]
     if(hello){
       hands[blue?0:1]={
         x:.5+sign*(.293+.021*Math.cos(7*wave)),y:.476+.047*Math.cos(wave*7),
@@ -58,19 +65,24 @@ function animate(cast,render){
     const targetY=looking?gaze.y:Math.sin(time*1.58)*.12
     actor.x=(actor.x??targetX)*.78+targetX*.22
     actor.y=(actor.y??targetY)*.78+targetY*.22
-    const face={
+    // A manual gesture temporarily overrides only its own channel. Both
+    // puppets use the same live sample, even when switching in and out of duo.
+    const face=video?{...(video.pose||{blink}),hands}:{
       x:actor.x,y:actor.y,blink,left:blue?wink:0,right:blue?0:wink,hands,
       roll:sign*(3.1+wink*8+(hello?3:0))+2.3*Math.sin(time*1.77)+actor.x*3,
       pitch:actor.y*10+Math.sin(time*1.9)*2+(talking?Math.sin(t*16)*3:0),
       yaw:actor.x*15
     }
+    if(video&&wink)face[blue?'left':'right']=wink
     if(!actor.seen&&hello)actor.tween.sample(face,0)
     actor.seen=true
     const {pose:state}=actor.tween.sample(face,performance.now())
-    render(actor.canvas,actor.rig,mouth,state,null,talking&&mouth?1.015:1)
+    const lift=talking&&mouth?1.015:1+(voice?.motion||0)*.024
+    render(actor.canvas,actor.rig,mouth,state,null,lift)
   }
   function draw(){
-    for(const [i,actor] of cast.entries())if(!actor.button.hidden)pose(actor,i)
+    const sample=live.read(performance.now())
+    for(const [i,actor] of cast.entries())if(!actor.button.hidden)pose(actor,i,sample)
   }
   function tick(now){
     frame=0
@@ -103,10 +115,16 @@ function animate(cast,render){
     motion.setAttribute('aria-label',motion.title)
     motion.querySelector('use').setAttribute('href',next?'#play':'#pause')
     if(next){
+      const wasLive=live.active()
+      live.stopAll('Dispositivos apagados.')
       active=''
       actions.forEach(b=>b.classList.remove('active'))
       cancelAnimationFrame(frame)
       frame=0
+      if(wasLive){
+        cast.forEach(actor=>actor.tween.reset())
+        draw()
+      }
     }else wake()
   }
   function select(next){
@@ -159,6 +177,7 @@ function animate(cast,render){
   new IntersectionObserver(([entry])=>{
     showing=entry.isIntersecting
     if(showing)wake()
+    else live.stopAll('Dispositivos apagados al salir de la demo.')
   }).observe(player)
   document.addEventListener('visibilitychange',wake)
   draw()
@@ -173,7 +192,7 @@ async function start(){
     animate(cast,engine.render)
   }catch(error){
     console.warn('Demo sin animación interactiva',error)
-    $('.controls').hidden=$('.booth').hidden=$('#hint').hidden=true
+    $('#live').hidden=$('.controls').hidden=$('.booth').hidden=$('#hint').hidden=true
     $('#fallback').hidden=false
   }
 }

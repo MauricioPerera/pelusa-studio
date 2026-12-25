@@ -1,0 +1,8 @@
+MediaPipe Tasks Vision 0.10.22-rc.20250304 · Google · Apache License 2.0
+The JavaScript files are extracted from the local Pelusa Studio distribution.
+The WASM runtime and the following MediaPipe assets are gzip-compressed for
+transfer. See LICENSE.txt for the license.
+
+https://github.com/google-ai-edge/mediapipe
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task

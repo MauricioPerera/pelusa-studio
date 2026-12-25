@@ -10,3 +10,8 @@ vendor/jszip.min.js binary
 *.woff2 binary
 *.jpg binary
 docs/web/engine.js linguist-generated
+docs/web/voice-worklet.js linguist-generated
+docs/web/tracking.js linguist-generated
+docs/web/vision/** linguist-vendored
+docs/web/vision/*.js binary
+docs/web/vision/*.gz binary
