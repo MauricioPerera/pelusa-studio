@@ -16,3 +16,11 @@ Para las pruebas de navegador instala Chrome y asegúrate de que FFmpeg esté en
 10. `node tests/hands.cjs` alimenta una cámara simulada con fotos de referencia. Usa las imágenes right_hands.jpg, fist.jpg, victory.jpg, thumb_up.jpg y pointing_up.jpg de las [pruebas de MediaPipe](https://github.com/google-ai-edge/mediapipe/tree/master/mediapipe/tasks/testdata/vision), disponibles en `https://storage.googleapis.com/mediapipe-assets/`. Colócalas en build/ o define PELUSA_HAND_SAMPLES con la carpeta. Con PELUSA_TEST_FACE y build/pa.wav comprueba también la detección simultánea de rostro, voz y manos. Las fotos no se distribuyen.
 
 Las pruebas crean archivos transitorios en `build/`. No compartas ese directorio. Los paquetes se escriben en `dist/` y las plantillas de ejemplo en `docs/`.
+
+## Web de GitHub Pages
+
+El sitio estático se sirve desde `docs/` en la rama `main`. Funciona sin compilar nada en GitHub. Los cambios de diseño y de interacción se hacen en `docs/index.html`, `docs/web/site.css` y `docs/web/site.js`. El enlace de descarga usa el nombre estable `Pelusa-Studio-Windows-x64.zip` del último release.
+
+- Ejecuta `node tests/pages.cjs` con Playwright y Chrome para comprobar la web en local con la misma ruta que en GitHub Pages. Usa `node tests/pages.cjs --public` para probar la versión publicada.
+- Si cambian los personajes o el motor de animación, instala las herramientas de desarrollo con `npm install --no-save --package-lock=false playwright esbuild` y ejecuta `node scripts/build-pages.cjs`. Este comando genera las hojas WebP, las vistas previas y `docs/web/engine.js` con el mismo dibujo de ojos, boca, cabeza y manos que usa el estudio.
+- Las tipografías Outfit y Caveat se sirven localmente con sus licencias SIL OFL en `docs/web/`. El sitio no necesita la webcam, el micrófono ni un servidor de Pelusa Studio.

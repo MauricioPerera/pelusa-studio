@@ -1,0 +1,214 @@
+const $=selector=>document.querySelector(selector)
+const player=$('#demo')
+const motion=$('#motion')
+const back=$('#back-to-duo')
+const feedback=$('#feedback')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const actions=[...document.querySelectorAll('[data-action]')]
+const performers=[...document.querySelectorAll('[data-actor]')]
+const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x))
+
+// Load the two small sprite sheets, never the studio's device or tracking code.
+async function actor(button,{specs,movement}){
+  const id=button.dataset.actor
+  const {manifest,rects}=specs[id]
+  const image=new Image()
+  image.src=new URL(id+'.webp',import.meta.url).href
+  await image.decode()
+  const assets={}
+  for(const [part,[x,y,w,h]] of Object.entries(rects)){
+    const layer=document.createElement('canvas')
+    layer.width=w
+    layer.height=h
+    layer.getContext('2d').drawImage(image,x,y,w,h,0,0,w,h)
+    assets[part]=layer
+  }
+  return {button,id,rig:{manifest,assets},canvas:button.querySelector('canvas'),tween:movement()}
+}
+
+function animate(cast,render){
+  const lengths={talk:2.35,wink:1.12,wave:2.18}
+  const vowels=['a','e','','u','a','','o','i','e','','a','o','u','e','','a','i','o','']
+  const gaze={x:0,y:0,until:0}
+  let mode='duo',active='',elapsed=0,clock=0,last=0,frame=0,showing=true
+  let paused=reduced.matches
+
+  function pose(actor,index){
+    const blue=actor.id==='pelusa',sign=blue?-1:1
+    const time=clock+index*1.36
+    const looking=!paused&&clock<gaze.until
+    const loop=clock%14
+    const wave=active==='wave'?elapsed:!active&&!paused?loop-(blue?0:6.2):-1
+    const hello=wave>=0&&wave<1.87
+    const winking=active==='wink'?elapsed-index*.08:-1
+    const wink=clamp(Math.min(winking*6,(.85-winking)*6))
+    const talking=active==='talk'
+    const blinkPhase=time%(blue?4.25:3.52)
+    const blink=paused||wink?0:clamp((.105-Math.abs(blinkPhase-2.85))*15)
+    const t=elapsed+(blue?0:.135)
+    const mouth=talking?vowels[Math.floor(t*8)]||'':hello&&wave<1.36?'a':''
+    const hands=[null,null]
+    if(hello){
+      hands[blue?0:1]={
+        x:.5+sign*(.293+.021*Math.cos(7*wave)),y:.476+.047*Math.cos(wave*7),
+        angle:sign*(10+19*Math.sin(wave*11)),gesture:0,scale:.94
+      }
+    }
+    const targetX=looking?gaze.x:-sign*.16+Math.sin(time*1.3)*.22
+    const targetY=looking?gaze.y:Math.sin(time*1.58)*.12
+    actor.x=(actor.x??targetX)*.78+targetX*.22
+    actor.y=(actor.y??targetY)*.78+targetY*.22
+    const face={
+      x:actor.x,y:actor.y,blink,left:blue?wink:0,right:blue?0:wink,hands,
+      roll:sign*(3.1+wink*8+(hello?3:0))+2.3*Math.sin(time*1.77)+actor.x*3,
+      pitch:actor.y*10+Math.sin(time*1.9)*2+(talking?Math.sin(t*16)*3:0),
+      yaw:actor.x*15
+    }
+    if(!actor.seen&&hello)actor.tween.sample(face,0)
+    actor.seen=true
+    const {pose:state}=actor.tween.sample(face,performance.now())
+    render(actor.canvas,actor.rig,mouth,state,null,talking&&mouth?1.015:1)
+  }
+  function draw(){
+    for(const [i,actor] of cast.entries())if(!actor.button.hidden)pose(actor,i)
+  }
+  function tick(now){
+    frame=0
+    if(!showing||document.hidden||(paused&&!active))return
+    if(!last||now-last>=32){
+      const dt=last?clamp((now-last)/1000,0,.085):0
+      last=now
+      if(!paused)clock+=dt
+      if(active){
+        elapsed+=dt
+        if(elapsed>=lengths[active]){
+          active=''
+          for(const b of actions)b.classList.remove('active')
+        }
+      }
+      draw()
+    }
+    if(!paused||active)frame=requestAnimationFrame(tick)
+  }
+  function wake(){
+    if(!frame&&showing&&!document.hidden&&(!paused||active)){
+      last=0
+      frame=requestAnimationFrame(tick)
+    }
+  }
+  function setPaused(next){
+    paused=next
+    player.dataset.paused=String(next)
+    motion.title=next?'Reanudar animación':'Pausar animación'
+    motion.setAttribute('aria-label',motion.title)
+    motion.querySelector('use').setAttribute('href',next?'#play':'#pause')
+    if(next){
+      active=''
+      actions.forEach(b=>b.classList.remove('active'))
+      cancelAnimationFrame(frame)
+      frame=0
+    }else wake()
+  }
+  function select(next){
+    mode=next
+    player.dataset.mode=mode
+    back.hidden=mode==='duo'
+    $('.demo-label').hidden=!back.hidden
+    for(const {button,id,rig,tween} of cast){
+      button.hidden=mode!=='duo'&&mode!==id
+      button.title=mode==='duo'?'Ver solo a '+rig.manifest.name:'Ver a los dos'
+      button.setAttribute('aria-label',button.title)
+      tween.reset()
+    }
+    $('#hint').lastChild.textContent=back.hidden?'¡Pruébalos!':'¡Pruébame!'
+    feedback.textContent=mode==='duo'?'Pelusa y Miso':cast.find(a=>a.id===mode).rig.manifest.name
+    draw()
+    wake()
+  }
+  for(const {button,id} of cast){
+    button.disabled=false
+    button.onclick=()=>select(mode===id?'duo':id)
+  }
+  back.onclick=()=>{
+    const previous=cast.find(a=>a.id===mode)
+    const keyboard=back.matches(':focus-visible')
+    select('duo')
+    if(keyboard)previous.button.focus({preventScroll:true})
+  }
+  for(const b of actions){
+    b.disabled=false
+    b.onclick=()=>{
+      active=b.dataset.action
+      elapsed=0
+      feedback.textContent={talk:'Vocales animadas sin sonido',wave:'Saludo con la mano',wink:'Guiño'}[active]
+      actions.forEach(btn=>btn.classList.toggle('active',btn===b))
+      wake()
+    }
+  }
+  motion.disabled=false
+  motion.onclick=()=>setPaused(!paused)
+  reduced.addEventListener('change',e=>setPaused(e.matches))
+  const stage=$('.stage')
+  document.addEventListener('pointermove',e=>{
+    if(paused||!showing||e.pointerType==='touch')return
+    const r=stage.getBoundingClientRect()
+    gaze.x=clamp((e.clientX-r.left-r.width*.5)/(r.width*.5),-1,1)
+    gaze.y=clamp((e.clientY-r.top-r.height*.55)/(r.height*.6),-1,1)
+    gaze.until=clock+2.1
+  },{passive:true})
+  new IntersectionObserver(([entry])=>{
+    showing=entry.isIntersecting
+    if(showing)wake()
+  }).observe(player)
+  document.addEventListener('visibilitychange',wake)
+  draw()
+  player.classList.add('ready')
+  setPaused(paused)
+}
+
+async function start(){
+  try{
+    const engine=await import('./engine.js')
+    const cast=await Promise.all(performers.map(el=>actor(el,engine)))
+    animate(cast,engine.render)
+  }catch(error){
+    console.warn('Demo sin animación interactiva',error)
+    $('.controls').hidden=$('.booth').hidden=$('#hint').hidden=true
+    $('#fallback').hidden=false
+  }
+}
+start()
+
+const copy=$('#copy'),message=$('#copied')
+let timeout
+copy.hidden=false
+copy.onclick=async()=>{
+  const address=$('.address code')
+  clearTimeout(timeout)
+  try{
+    await navigator.clipboard.writeText(address.textContent)
+    message.textContent='Dirección copiada'
+    copy.querySelector('use').setAttribute('href','#check')
+  }catch{
+    const range=document.createRange()
+    range.selectNodeContents(address)
+    const selection=getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    message.textContent='Usa la opción Copiar de tu dispositivo.'
+  }
+  timeout=setTimeout(()=>{
+    message.textContent=''
+    copy.querySelector('use').setAttribute('href','#copy-icon')
+  },3000)
+}
+const dialog=$('dialog'),screenLink=$('.screen')
+if(dialog.showModal){
+  screenLink.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+    e.preventDefault()
+    dialog.querySelector('img').src=screenLink.href
+    dialog.showModal()
+  }
+  dialog.onclick=e=>{if(e.target===dialog||e.target.closest('button'))dialog.close()}
+}

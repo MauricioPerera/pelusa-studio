@@ -2,7 +2,7 @@
 
 Convierte tu voz y tus gestos en la actuación de un personaje 2D para OBS. Pelusa Studio funciona en tu equipo, con el micrófono y la cámara que elijas. Incluye dos personajes, **Pelusa** y **Miso**.
 
-**[Descargar Pelusa Studio para Windows x64 (ZIP portátil)](https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip)** · [Ver versiones](https://github.com/MauricioPerera/pelusa-studio/releases)
+**[Probar la demo interactiva](https://mauricioperera.github.io/pelusa-studio/)** · [Descargar para Windows x64 (ZIP portátil)](https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip) · [Ver versiones](https://github.com/MauricioPerera/pelusa-studio/releases)
 
 ![Pelusa y Miso mueven la cabeza, guiñan un ojo y saludan con las manos](docs/demo.webp)
 

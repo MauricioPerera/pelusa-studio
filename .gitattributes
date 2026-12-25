@@ -7,3 +7,6 @@
 vision-local.js binary linguist-vendored
 vendor/** linguist-vendored
 vendor/jszip.min.js binary
+*.woff2 binary
+*.jpg binary
+docs/web/engine.js linguist-generated
