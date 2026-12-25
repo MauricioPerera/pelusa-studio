@@ -1,0 +1,40 @@
+'use strict'
+const {spawn}=require('node:child_process')
+const {existsSync}=require('node:fs')
+const {join}=require('node:path')
+const {setTimeout:pause}=require('node:timers/promises')
+const url='http://127.0.0.1:17843/'
+async function running(){
+  try{
+    const res=await fetch(url+'api/version',{signal:AbortSignal.timeout(900)})
+    if(res.ok && (await res.text())==='pelusa-studio-2')return true
+    throw Error('El puerto 17843 esta ocupado. Cierra la version anterior de Pelusa.')
+  }catch(e){
+    if(e.cause?.code==='ECONNREFUSED')return false
+    throw e
+  }
+}
+function detached(executable,args,hidden){
+  const proc=spawn(executable,args,{cwd:__dirname,detached:true,windowsHide:hidden,stdio:'ignore'})
+  proc.unref()
+}
+async function main(){
+  if(!await running()){
+    detached(process.execPath,['server.cjs','--desktop'],true)
+    for(let i=0;i<40;i++){
+      await pause(200)
+      if(await running())break
+      if(i===39)throw Error('El servidor local no ha respondido.')
+    }
+  }
+  if(process.argv.includes('--server-only'))return
+  const candidates=[
+    join(process.env.PROGRAMFILES||'','Google','Chrome','Application','chrome.exe'),
+    join(process.env['PROGRAMFILES(X86)']||'','Microsoft','Edge','Application','msedge.exe'),
+    join(process.env.LOCALAPPDATA||'','Google','Chrome','Application','chrome.exe')
+  ]
+  const browser=candidates.find(p=>existsSync(p))
+  if(browser)detached(browser,['--app='+url],false)
+  else detached('explorer.exe',[url],false)
+}
+main().catch(err=>{console.error(err.message);process.exitCode=1})

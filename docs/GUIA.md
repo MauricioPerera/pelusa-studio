@@ -1,0 +1,79 @@
+# Pelusa Studio
+
+## Primera sesión
+
+1. Guarda el proyecto en una carpeta donde puedas escribir. Si lo descargaste de GitHub, instala Node.js 22 o superior, ejecuta `node server.cjs` desde la carpeta principal y abre http://127.0.0.1:17843/ en Chrome o Edge. Si tienes el paquete portátil para Windows x64, descomprímelo completo y abre **Pelusa Studio.cmd**.
+2. En **Estudio**, enciende el interruptor de **Micrófono** y concede permiso. Elige la entrada por su nombre. Algunos navegadores muestran los nombres solo tras conceder permiso. Habla y busca movimiento en el medidor.
+3. Enciende **Cámara**, selecciona la webcam y mira al frente. Pulsa **Centrar** con ambos ojos abiertos. La cámara controla la cabeza, la mirada, los párpados y las manos. La boca usa el micrófono. Puedes utilizar ambos canales de forma independiente.
+4. Usa **Voz** para adaptar el detector y **Personajes** para cambiar de avatar o importar un ZIP.
+5. Mantén el panel abierto mientras usas OBS. Para probar sin equipo físico, mantén pulsadas las teclas A, E, I, O, U o usa **Probar audio**.
+
+## Cabeza, guiños y manos
+
+En **Estudio → Cámara → Gestos y movimiento** ves el personaje y el estado del seguimiento. Pulsa **Guiño izq.**, **Guiño der.** o **Demo** para comprobarlo sin cámara. La prueba también se ve en OBS. Pulsa **Parar** o cierra la ventana para recuperar el control en vivo. La boca sigue disponible para hablar durante la prueba.
+
+1. Mira de frente, sin inclinarte, y pulsa **Centrar**. Después inclina la cabeza a un lado y asiente. El cuello y el torso mantienen su posición. Con **Movimiento de cabeza** eliges la amplitud del movimiento. El 0 % anula los giros de cámara y conserva la mirada y los guiños.
+2. Guiña un ojo con el otro abierto. La mirada se calcula con el ojo abierto. Si al mirar abajo cierras los párpados del avatar, baja **Sensibilidad del guiño**. Si un guiño claro apenas se nota, súbela. Vuelve a centrar si cambias de postura o de cámara.
+3. Muestra una o dos manos completas a los lados de la cara. Mueve las muñecas despacio y separa los dedos para saludar. Prueba palma abierta, puño cerrado, V de victoria, pulgar arriba e índice levantado. El personaje sigue posición, inclinación y tamaño aproximado y elige entre esas cinco siluetas. El dibujo no reproduce cada articulación de los dedos.
+4. Si los lados te resultan invertidos, cambia **Modo espejo**. Afecta a cabeza, mirada, guiños y manos. El modo inicial imita un espejo. Las preferencias se guardan en este navegador. **Restablecer** recupera los ajustes iniciales.
+
+Ilumina la cara y las manos de frente. Si faltan gestos, incluye la muñeca, evita que las manos se crucen y comprueba el contador bajo **Cámara**. La primera activación carga dos modelos locales. Para reducir el uso del equipo puedes apagar **Seguimiento de manos** sin apagar la cámara ni el micrófono. Si las manos desaparecen del encuadre, los brazos regresan al reposo. Al perder la cara se detiene el giro y vuelve el parpadeo automático.
+
+## Calibrar el micrófono
+
+Ajusta el nivel del dispositivo a la distancia a la que vas a hablar. Desactiva el retorno de altavoces o usa auriculares. En **Voz** selecciona la entrada correcta y pulsa **Grabar calibración**. Tras la cuenta atrás, sigue el indicador sin decir el nombre de las letras.
+
+| Segundos | Acción |
+| --- | --- |
+| 0 a 2 | Guarda silencio con el ruido habitual de la habitación |
+| 2 a 4 | Sostén A |
+| 4 a 6 | Sostén E |
+| 6 a 8 | Sostén I |
+| 8 a 10 | Sostén O |
+| 10 a 12 | Sostén U |
+
+Mantén la intensidad y la distancia. Al finalizar, revisa los niveles. **Aplicar a mi voz** guarda un perfil nuevo con el nombre que elijas. La asignación recuerda el micrófono elegido en este navegador. Si usas «Predeterminado» y cambias la entrada de Windows, vuelve a calibrar. Los cambios en los deslizadores se guardan en el perfil activo. Para conservar una referencia, usa el icono de guardar como antes de experimentar.
+
+Con **Grabación libre** prueba una frase normal. Pulsa **Finalizar** y reproduce la misma frase tras cada ajuste. La línea horizontal representa el umbral. El color menta marca los bloques donde la boca está activa. Puedes desplazar el cursor para inspeccionar qué vocal eligió el detector. La reproducción puede sonar en el escritorio y llegar a OBS si capturas el sonido del sistema. El estudio apaga su entrada de micrófono durante la reproducción para evitar realimentación. Actívala otra vez para hablar en vivo.
+
+En **Escuchar con** puedes comparar los ajustes que tenías al cargar la toma, los actuales y la calibración propuesta. El audio es el mismo en las tres pruebas. Observa cómo cambia la franja de vocales bajo la gráfica. Haz clic en un punto para ver la boca correspondiente. La propuesta se puede probar sin guardarla. Los deslizadores modifican el perfil activo y vuelven a mostrar **Ajustes actuales**.
+
+**Mediciones CSV** exporta la variante seleccionada con una fila por cada 20 ms. Incluye tiempo de inicio, duración, nivel original y de análisis en dBFS, umbral, boca y un indicador de picos. Un pico de valor 1 indica que alguna muestra alcanzó al menos el 99,5 % de la escala digital. «Boca activa» mide el porcentaje de bloques con alguna vocal y no indica la precisión del reconocimiento.
+
+## Qué ajustar
+
+| Síntoma | Cambio de prueba |
+| --- | --- |
+| Reacciona al ventilador | Sube el umbral 3 dB, por ejemplo de −48 a −45 |
+| La voz suave no abre la boca | Baja el umbral 3 dB o aumenta la ganancia de análisis |
+| La boca vibra entre sílabas | Aumenta el tiempo de cierre en 20 ms o el margen de cierre en 1 dB |
+| Mantiene una vocal demasiado tiempo | Reduce el tiempo de cambio en 20 ms o el suavizado en 5 puntos |
+| Confunde dos vocales | Repite la guía sosteniendo cada sonido con el mismo micrófono |
+| El medidor marca saturación | Reduce el volumen físico o la entrada de Windows y vuelve a grabar |
+
+La ganancia de análisis afecta a la animación. El WAV mantiene el sonido capturado y el volumen del mezclador de OBS se controla allí.
+
+## Repetir una prueba de forma determinista
+
+**WAV** descarga la toma mono de 48 kHz y 16 bits. **Exportar** guarda el perfil JSON con los cinco patrones espectrales, el identificador de algoritmo y los seis ajustes. Son archivos distintos. Guarda ambos si quieres comparar.
+
+- Para repetir la calibración, carga el WAV original de 12 segundos con el botón de carpeta y pulsa **Analizar guía**. No recortes el silencio inicial. Para reproducir una prueba con ajustes manuales, importa el perfil JSON y usa la misma toma.
+- La versión `pelusa-48k-v1` usa bloques de 960 muestras, equivalentes a 20 ms, y ventanas espectrales de 40 ms. Las indicaciones de grabación y las decisiones de boca siguen el número de muestras capturadas.
+- Por tramo se ignoran los primeros 400 ms y los últimos 300 ms. El nivel de fondo es el percentil 90 del silencio con un mínimo de −96 dBFS. Para cada vocal se conserva la señal por encima del mayor entre el percentil 70 menos 12 dB y el ruido más 6 dB. Se calcula un patrón de 18 bandas mediante medianas.
+- Se usa el menor percentil 20 de las cinco vocales válidas como nivel de voz suave. Del nivel de voz se resta el 45 % de la separación respecto al fondo, limitado a 6–18 dB. El resultado queda al menos 4 dB por encima del fondo y entre −76 y −8 dBFS. Se redondea al dB más cercano.
+- Una vocal debe tener al menos 500 ms de señal válida. La guía rechaza saturación grave, muestras sin voz, contraste insuficiente o patrones casi idénticos. Solo sustituye el perfil al confirmar el guardado.
+- La misma señal PCM, versión y ajustes producen las mismas decisiones por bloque. El navegador, la sala y el propio micrófono pueden cambiar el audio de una toma nueva. La velocidad del dibujo y los parpadeos automáticos también pueden variar. La clasificación de cinco vocales es una aproximación para animar, no una transcripción.
+
+## OBS y privacidad
+
+Copia la dirección de **Salida OBS**. Añade **Navegador** en la escena, desactiva «Archivo local», pega http://127.0.0.1:17843/obs.html y usa un lienzo de 1080 × 1080. Ponlo sobre la captura de pantalla y escala conservando la proporción. La salida transparente no muestra los botones ni la cámara. Los fondos del estudio solo cambian la vista previa. Si ya tenías configurada la fuente de Pelusa, usa **Actualizar** en sus propiedades tras instalar esta versión.
+
+OBS recibe los movimientos y el personaje activo por el servidor de este equipo. Para escuchar tu voz en la transmisión debes añadir la entrada de audio en el mezclador de OBS. El indicador «OBS conectado» cuenta clientes de la URL transparente, incluida una pestaña normal que la muestre. No confirma que estés emitiendo.
+
+La imagen de la cámara y el audio de calibración se procesan en la página. Las grabaciones permanecen en memoria hasta cerrar, descartar o sustituir la toma. Los perfiles y las preferencias se guardan en el almacenamiento del navegador. Los personajes importados se guardan en `.pelusa` junto al programa. La carpeta es local a esa instalación. Guarda copias ZIP antes de moverla. Los perfiles pueden contener rasgos derivados de tu voz. Decide con quién compartirlos.
+
+Si dos paneles envían posturas simultáneas, conserva abierto solo el que vayas a usar. Cada canal da prioridad al panel nuevo que lo haya activado en último lugar. Si no hay señal, elige un dispositivo físico en lugar de un cable virtual. Si la cámara está ocupada, desactiva la captura directa de esa webcam en otras aplicaciones. Si acabas de actualizar, reinicia el servidor local y recarga tanto el panel del estudio como la fuente Navegador en OBS.
+
+## Crear tus propios personajes
+
+Ve a **Personajes → Preparar instrucciones** y usa el archivo **CREAR-PERSONAJE.md**. Empieza con dos imágenes como en **Miso-IA.zip** o usa **Miso.zip**, el ejemplo completo con las once piezas y el manifiesto. Si usas el ejemplo de dos imágenes de Miso, elige **Miso · Traje** en el editor. El editor permite alinear la cara, ajustar el cuello, probar el movimiento y guardar una copia. Para diseños propios puedes separar el torso y añadir una hoja de manos.

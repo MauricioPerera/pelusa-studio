@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Pelusa Studio · OBS</title>
+<link rel="icon" href="/studio/brand.svg">
+<style>
+html,body{margin:0;overflow:hidden;background:transparent}
+canvas{position:absolute;left:50%;bottom:0;width:100vmin;height:100vmin;translate:-50% 0}
+</style>
+<canvas width="1254" height="1254"></canvas>
+<script type="module">
+import {createActor} from '/studio/rig.mjs'
+import {decodePose} from '/studio/format.mjs'
+const actor=createActor(document.querySelector('canvas'))
+const events=new EventSource('/events')
+let current='pelusa',retry
+async function show(id){
+  current=id
+  clearTimeout(retry)
+  try{await actor.select(id)}
+  catch{if(current===id) retry=setTimeout(()=>show(id),2000)}
+}
+events.addEventListener('avatar',e=>show(e.data))
+events.addEventListener('blink',()=>actor.blink())
+events.onmessage=e=>actor.update(...decodePose(JSON.parse(e.data)))
+events.onerror=()=>actor.update('',null,1)
+</script>
+</html>

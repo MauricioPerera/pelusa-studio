@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" preserveAspectRatio="none">
+<defs><path id="s" d="M0 -18C1 -5 4 -2 13 0C4 2 1 5 0 18C-1 5 -4 2 -13 0C-4 -2 -1 -5 0 -18Z"/></defs>
+<g fill="none" stroke="#fffcff" stroke-width="1.15" opacity=".15">
+ <path d="M-16 411C101 619 783 403 673 178C587 3 109 57 -64 300"/>
+ <path d="M547 617C774 392 559 70 217 -15" stroke-dasharray="4 8"/>
+ <ellipse cx="389" cy="386" rx="323" ry="132" transform="rotate(-22 389 386)"/>
+</g>
+<g fill="#ffedbf"><use href="#s" transform="translate(117 166) rotate(11)"/><use href="#s" transform="translate(92 183) scale(.45)"/><use href="#s" transform="translate(643 402) rotate(-8) scale(1.18)"/><use href="#s" transform="translate(664 380) scale(.6)"/></g>
+<g fill="#f3eaff"><use href="#s" transform="translate(592 92) scale(.6)"/><use href="#s" transform="translate(180 425) scale(.65)"/><use href="#s" transform="translate(69 481) scale(.84)"/><use href="#s" transform="translate(691 230) scale(.45)"/>
+<circle cx="139" cy="106" r="2.3"/><circle cx="161" cy="501" r="3"/><circle cx="633" cy="185" r="3.5"/><circle cx="558" cy="116" r="1.7"/><circle cx="710" cy="510" r="3"/>
+</g></svg>

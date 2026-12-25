@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111117">
+<title>Pelusa Studio · VTuber</title>
+<link rel="icon" href="/studio/brand.svg">
+<link rel="stylesheet" href="/studio/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="shell">
+    <a class="brand" href="#estudio"><img width="38" height="38" alt="" src="/studio/brand.svg">Pelusa <span>Studio</span></a>
+    <nav aria-label="Secciones">
+      <a href="#estudio"><i data-i="MonitorPlay"></i>Estudio</a>
+      <a href="#voz"><i data-i="AudioLines"></i>Voz</a>
+      <a href="#personajes"><i data-i="Drama"></i>Personajes</a>
+    </nav>
+    <div class="utility"><button id="obsInfo" class="obsChip" title="Cómo conectar OBS"><span class="dot"></span><span id="obsStatus">OBS</span></button><button class="icon flat" data-help="help" title="Guía rápida" aria-label="Guía rápida"><i data-i="CircleHelp"></i></button></div>
+  </div>
+</header>
+<main class="shell">
+  <div id="notice" class="notice" role="alert" hidden></div>
+  <div id="otherPanel" class="notice" role="status" hidden>Otro panel envía movimientos a OBS. Si quieres controlar todo desde aquí, cierra el panel anterior y activa tus entradas en esta ventana.</div>
+  <div class="work" id="work">
+    <section class="preview panel">
+      <div id="stage" data-bg="studio">
+        <div class="constellation" aria-hidden="true"></div>
+        <canvas id="actor" width="1254" height="1254" role="img" aria-label="Vista previa del personaje"></canvas>
+        <div class="stageTop">
+          <button id="chooseCharacter" class="glass"><i data-i="Drama"></i><span id="avatarName">Pelusa</span><i data-i="ChevronDown"></i></button>
+          <div class="row">
+            <div class="palette glass" aria-label="Fondo de la vista previa">
+              <button data-bg="studio" aria-label="Fondo violeta" title="Violeta"></button>
+              <button data-bg="sun" aria-label="Fondo melocotón" title="Melocotón"></button>
+              <button data-bg="grid" aria-label="Ver transparencia" title="Transparencia"></button>
+            </div>
+            <button class="glass icon" id="fullscreen" title="Pantalla completa" aria-label="Pantalla completa"><i data-i="Maximize2"></i></button>
+          </div>
+        </div>
+        <button id="stopClip" class="glass" hidden><i data-i="Square"></i>Detener prueba</button>
+      </div>
+      <div class="tray row between">
+        <div class="row keys" id="keys" aria-label="Probar expresiones">
+          <span class="hint"><i data-i="Keyboard"></i></span>
+          <button data-key="a">A</button><button data-key="e">E</button><button data-key="i">I</button><button data-key="o">O</button><button data-key="u">U</button>
+          <button id="blink" class="icon" title="Parpadear" aria-label="Parpadear"><i data-i="EyeClosed"></i></button>
+        </div>
+        <button id="loadTest" class="ghost"><i data-i="FileAudio"></i>Probar audio</button>
+      </div>
+    </section>
+    <section id="devices" class="stack">
+      <article class="panel card">
+        <div class="row between title">
+          <h2><span class="glyph mint"><i data-i="Mic"></i></span>Micrófono</h2>
+          <button class="switch" role="switch" aria-label="Activar micrófono" aria-checked="false" id="mic"><span></span></button>
+        </div>
+        <div class="row floater">
+          <label class="select"><select id="device" aria-label="Entrada de micrófono"><option value="">Predeterminado del sistema</option></select></label>
+          <button class="icon" data-refresh="audio" title="Actualizar micrófonos" aria-label="Actualizar micrófonos"><i data-i="RefreshCw"></i></button>
+        </div>
+        <div class="row meterLine"><div class="meter"><div class="level"></div><div class="gate"></div></div><output class="db">−∞ dB</output></div>
+        <div class="row between"><label for="sensitivity">Sensibilidad</label><output id="sensitivityValue"></output></div>
+        <input type="range" id="sensitivity" min="8" max="76" step="1" value="43" aria-label="Sensibilidad de voz">
+        <p id="micStatus" class="status" role="status">Enciéndelo para ver las entradas disponibles.</p>
+        <a class="wide accentSoft" href="#voz"><i data-i="AudioLines"></i>Calibrar mi voz<i data-i="ChevronRight"></i></a>
+      </article>
+      <article class="panel card">
+        <div class="row between title">
+          <h2><span class="glyph purple"><i data-i="Video"></i></span>Cámara</h2>
+          <button class="switch" role="switch" aria-label="Activar cámara" aria-checked="false" id="camera"><span></span></button>
+        </div>
+        <div class="row floater">
+          <label class="select"><select id="camDevice" aria-label="Entrada de cámara"><option value="">Predeterminada del sistema</option></select></label>
+          <button class="icon" data-refresh="video" aria-label="Actualizar cámaras" title="Actualizar cámaras"><i data-i="RefreshCw"></i></button>
+        </div>
+        <div class="row between wrap"><p id="camStatus" role="status" class="status">Enciéndela para elegir tu cámara.</p>
+          <button class="tiny" id="center" disabled><i data-i="ScanFace"></i>Centrar</button>
+        </div>
+        <div class="row between motionBar">
+          <span class="handSignal"><i data-i="Hand"></i><span id="handStatus">Manos en espera</span></span>
+          <button class="tiny" id="motionOpen" aria-haspopup="dialog"><i data-i="SlidersHorizontal"></i>Gestos y movimiento</button>
+        </div>
+      </article>
+      <article class="panel card obsCard">
+        <div class="row between title">
+          <h2><span class="glyph obs"><i data-i="Aperture"></i></span>Salida OBS</h2>
+          <button class="flat tiny info" data-help="obsHelp">Configurar<i data-i="ChevronRight"></i></button>
+        </div>
+        <div class="url row"><input id="obsUrl" aria-label="URL transparente para OBS" readonly><button id="copyObs" class="icon" title="Copiar URL" aria-label="Copiar URL"><i data-i="Copy"></i></button></div>
+      </article>
+    </section>
+    <section id="characters" class="stack" hidden>
+      <div class="panel card">
+        <div class="row between title"><h2>Mis personajes</h2><button class="icon" id="refreshLibrary" title="Actualizar biblioteca" aria-label="Actualizar biblioteca"><i data-i="RefreshCw"></i></button></div>
+        <div id="library"></div>
+        <div class="row wrap actions">
+          <button id="edit" class="grow"><i data-i="Pencil"></i>Editar copia</button>
+          <button id="exportCharacter" class="grow"><i data-i="Download"></i>ZIP</button>
+        </div>
+        <button id="importCharacter" class="primary wide"><i data-i="ImagePlus"></i>Importar personaje</button>
+        <p class="status">Usa base.png y gestos.png, las 11 piezas o un ZIP. Puedes añadir cuerpo.png y manos.png.</p>
+      </div>
+      <div class="card panel">
+        <h2><span class="glyph purple"><i data-i="Sparkles"></i></span>Crear con IA</h2>
+        <p>Define tu personaje y copia las instrucciones para generar su cabeza, torso, ojos, bocas y manos.</p>
+        <button class="wide accentSoft" id="openPrompt">Preparar instrucciones<i data-i="ChevronRight"></i></button>
+        <div class="row between wrap">
+          <a href="/docs/Miso-IA.zip" class="tiny textlink" download><i data-i="Images"></i>Miso · 2 PNG</a>
+          <a href="/docs/Miso.zip" class="tiny textlink" download><i data-i="PackageOpen"></i>Miso · 11 capas</a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section id="voice" hidden>
+    <div class="heading row between wrap">
+      <div><h1>Tu voz</h1><p>Calibra el personaje con tu micrófono y comprueba cómo responde.</p></div>
+      <button id="toStudio" class="ghost"><i data-i="ArrowLeft"></i>Volver al estudio</button>
+    </div>
+    <div class="work">
+      <div class="stack">
+        <article class="panel card roomy">
+          <div class="row between title wrap"><h2><span class="glyph mint"><i data-i="AudioLines"></i></span>Calibración guiada</h2><span class="tag">12 segundos</span></div>
+          <div class="row floater">
+            <label class="select"><select id="guideDevice" aria-label="Micrófono para la grabación"></select></label>
+            <button id="toggleVoice" class="icon" aria-label="Encender o apagar micrófono" title="Encender o apagar micrófono"><i data-i="Mic"></i></button>
+          </div>
+          <div class="row meterLine"><div class="meter"><div class="level"></div><div class="gate"></div></div><output class="db">−∞ dB</output></div>
+          <div class="cue" id="cue">
+            <div class="row between"><strong id="cueText" aria-live="polite">Empieza con dos segundos de silencio</strong><span id="remaining">0 / 12 s</span></div>
+            <p id="cueHint">Después, sostén cada vocal dos segundos a tu volumen habitual. Sigue el indicador.</p>
+            <div class="steps"><span>Silencio</span><span>A</span><span>E</span><span>I</span><span>O</span><span>U</span></div>
+            <div class="progress"><div id="bar"></div></div>
+          </div>
+          <div class="row wrap">
+            <button id="record" class="primary grow"><i data-i="CircleDot"></i>Grabar calibración</button>
+            <button id="cancelRec" class="danger grow" hidden><i data-i="Square"></i>Cancelar toma</button>
+            <button id="freeRec" class="grow"><i data-i="Mic"></i>Grabación libre</button>
+            <button id="openAudio" class="icon" aria-label="Cargar audio" title="Cargar una grabación"><i data-i="FolderOpen"></i></button>
+          </div>
+          <p class="status" id="recStatus" role="status">La toma se queda en memoria hasta que la descartes o cierres la página.</p>
+        </article>
+        <article class="panel card roomy" id="takePanel" hidden>
+          <div class="row between title"><h2 id="takeName">Última toma</h2><button id="erase" class="icon" title="Descartar audio" aria-label="Descartar audio"><i data-i="Trash2"></i></button></div>
+          <div class="row between wrap compare">
+            <label for="comparison">Escuchar con</label>
+            <label class="select"><select id="comparison">
+              <option value="current">Ajustes actuales</option>
+              <option value="before">Ajustes al cargar esta toma</option>
+              <option value="suggested" hidden>Calibración propuesta</option>
+            </select></label>
+          </div>
+          <div class="row waveform">
+            <canvas id="monitor" width="1254" height="1254" aria-label="Personaje de prueba"></canvas>
+            <div class="grow waveBox">
+              <canvas id="wave" width="1200" height="280" aria-label="Nivel, umbral y vocal por bloque" title="Pulsa o arrastra para inspeccionar un instante."></canvas>
+              <input id="scrub" type="range" step="0.02" min="0" value="0" aria-label="Buscar en la toma">
+              <div class="row between"><strong id="atVowel">Reposo</strong><span id="atTime"></span></div>
+            </div>
+          </div>
+          <div class="row wrap">
+            <button id="play" class="grow"><i data-i="Play"></i>Reproducir</button>
+            <button id="saveAudio"><i data-i="Download"></i>WAV</button>
+            <button id="analyze" class="grow"><i data-i="AudioLines"></i>Analizar guía</button>
+          </div>
+          <div class="row between wrap report">
+            <span id="runScore"></span>
+            <button id="csv" class="tiny flat"><i data-i="Download"></i>Mediciones CSV</button>
+          </div>
+          <div id="analysis" hidden>
+            <div class="metrics"></div>
+            <div id="results"></div>
+            <p class="status" id="analysisNote"></p>
+            <button class="primary wide" id="applyProfile">Aplicar a mi voz</button>
+          </div>
+          <p id="takeError" class="status dangerText" role="alert"></p>
+        </article>
+      </div>
+      <div class="stack">
+        <article class="panel card roomy">
+          <div class="row between title"><h2><span class="glyph purple"><i data-i="SlidersHorizontal"></i></span>Ajustes de voz</h2>
+            <button id="resetSettings" class="icon" aria-label="Restaurar los ajustes de este perfil" title="Restaurar los ajustes de este perfil"><i data-i="RotateCcw"></i></button>
+          </div>
+          <label for="profileName">Perfil activo</label>
+          <div class="row floater"><label class="select"><select id="profileName"></select></label><button class="icon" aria-label="Guardar perfil como" title="Guardar perfil como" id="saveAs"><i data-i="Save"></i></button></div>
+          <div id="settings"></div>
+          <p class="status">Los cambios se guardan en este navegador y se aplican a la vista previa y a OBS.</p>
+          <div class="row wrap">
+            <button id="exportProfile" class="grow"><i data-i="Download"></i>Exportar</button>
+            <button id="importProfile" class="grow"><i data-i="Upload"></i>Importar</button>
+          </div>
+        </article>
+        <button class="flat tiny" data-help="voiceHelp"><i data-i="CircleHelp"></i>Cómo se calcula el perfil</button>
+      </div>
+    </div>
+  </section>
+  <footer><span><i data-i="LockKeyhole"></i>Procesamiento local</span><span id="footerProfile">Perfil de voz</span></footer>
+</main>
+<dialog id="motionDialog" aria-labelledby="motionTitle">
+  <form method="dialog"><h2 id="motionTitle">Gestos y movimiento</h2><button class="icon flat" aria-label="Cerrar"><i data-i="X"></i></button></form>
+  <div class="motionLayout">
+    <div>
+      <div class="motionPreview">
+        <canvas id="motionMirror" width="600" height="600" aria-label="Vista de los gestos del personaje"></canvas>
+        <span class="glass" id="motionLabel">Vista previa</span>
+      </div>
+      <div id="testGestures" class="row">
+        <button class="tiny grow" data-motion="left" title="Guiñar el ojo de la izquierda">Guiño izq.</button>
+        <button class="tiny grow" data-motion="right" title="Guiñar el ojo de la derecha">Guiño der.</button>
+        <button class="tiny grow" data-motion="show"><i data-i="Play"></i>Demo</button>
+      </div>
+      <p class="status">Estos botones también animan la salida de OBS.</p>
+    </div>
+    <div class="trackingOptions">
+      <div class="row between"><label for="headAmount">Movimiento de cabeza</label><output id="headValue"></output></div>
+      <input type="range" id="headAmount" min="0" max="160" step="5">
+      <p class="status">El cuerpo queda fijo. Con 0 % también fijas la cabeza.</p>
+      <div class="row between"><label for="eyeAmount">Sensibilidad del guiño</label><output id="eyeValue"></output></div>
+      <input type="range" id="eyeAmount" min="60" max="150" step="5">
+      <p class="status">Bájala si los ojos se cierran al mirar hacia abajo.</p>
+      <div class="row between toggleRow">
+        <label for="handsEnabled">Seguimiento de manos</label>
+        <button class="switch" role="switch" aria-checked="true" id="handsEnabled"><span></span></button>
+      </div>
+      <p id="handsHelp" class="status">Muestra la palma, el puño, la V, el pulgar o el índice junto a la cara.</p>
+      <div class="row between toggleRow">
+        <label for="mirrorEnabled">Modo espejo</label>
+        <button class="switch" role="switch" aria-checked="true" id="mirrorEnabled"><span></span></button>
+      </div>
+      <div class="row between motionFooter">
+        <button class="tiny ghost" id="motionReset"><i data-i="RotateCcw"></i>Restablecer</button>
+        <button class="tiny" id="recenter" disabled><i data-i="ScanFace"></i>Centrar</button>
+      </div>
+    </div>
+  </div>
+  <p id="motionState" role="status">Activa la cámara en Estudio para seguir tus gestos.</p>
+</dialog>
+<dialog id="promptDialog">
+  <form method="dialog"><h2>Crear un personaje con IA</h2><button class="icon flat" aria-label="Cerrar"><i data-i="X"></i></button></form>
+  <p>Empieza con la base y los gestos. Si quieres, añade manos propias o separa el cuerpo. Importa los PNG juntos con sus nombres indicados.</p>
+  <label for="concept">Concepto</label>
+  <input type="text" id="concept" maxlength="300" placeholder="Un gatito naranja astronauta con un traje blanco">
+  <div class="row wrap promptSteps">
+    <button data-prompt="base">1. Base</button>
+    <button data-prompt="sheet">2. Gestos</button>
+    <button data-prompt="hands">3. Manos</button>
+    <button data-prompt="body">Cuerpo aparte</button>
+    <button data-prompt="all">ZIP de 11 capas</button>
+  </div>
+  <p class="status" id="promptHint"></p>
+  <textarea readonly id="prompt" rows="10" aria-label="Instrucciones para la IA"></textarea>
+  <div class="row between wrap"><a class="tiny textlink" href="/docs/CREAR-PERSONAJE.md" download><i data-i="Download"></i>Guía completa</a><button class="primary" id="copyPrompt"><i data-i="Copy"></i>Copiar instrucciones</button></div>
+</dialog>
+<dialog id="editor">
+  <form method="dialog"><h2>Ajustar piezas</h2><button class="icon flat" aria-label="Cerrar"><i data-i="X"></i></button></form>
+  <div class="editorLayout">
+    <div><canvas id="editCanvas" width="1000" height="1000" aria-label="Arrastra la pieza seleccionada"></canvas>
+      <p class="status" id="editorHint">Arrastra la pieza en el lienzo. Usa las flechas para afinar su posición.</p>
+      <div class="row wrap" id="editTest"><button data-test="left" aria-label="Mirar a la izquierda">←</button><button data-test="blink"><i data-i="EyeClosed"></i>Parpadeo</button><button data-test="right" aria-label="Mirar a la derecha">→</button><button data-test="voice">A E I O U</button><button data-test="motion"><i data-i="Play"></i>Movimiento</button></div>
+    </div>
+    <div class="fields">
+      <label>Nombre<input type="text" maxlength="48" id="editName"></label>
+      <label>Pieza<span class="select"><select id="part"></select></span></label>
+      <div class="pair" id="boxInputs"></div>
+      <div class="pair" id="travel"></div>
+      <div class="pair" id="pivot"></div>
+      <label>Articulación<span class="select"><select id="artPreset"><option value="auto">Personalizada</option><option value="pelusa">Pelusa · Lana</option><option value="miso">Miso · Traje</option></select></span></label>
+      <div class="row wrap"><button id="replace" class="tiny grow"><i data-i="ImagePlus"></i>Cambiar PNG</button>
+        <button id="align" class="tiny grow"><i data-i="ScanFace"></i>Alinear cara</button></div>
+    </div>
+  </div>
+  <p class="status dangerText" id="editError" role="alert"></p>
+  <div class="row between wrap"><button id="resetPart" class="tiny"><i data-i="RotateCcw"></i>Restablecer pieza</button><button class="primary" id="saveCharacter">Guardar y usar</button></div>
+</dialog>
+<dialog id="saveName"><form id="nameForm"><h2>Guardar perfil</h2><button type="button" class="icon flat" id="cancelName" aria-label="Cerrar"><i data-i="X"></i></button></form><label>Nombre del perfil<input type="text" id="newName" form="nameForm" maxlength="48" required></label><p id="nameError" role="alert"></p><button class="primary wide" form="nameForm" type="submit">Guardar y activar</button></dialog>
+<dialog id="helpBox"><form method="dialog"><h2></h2><button class="icon flat" aria-label="Cerrar"><i data-i="X"></i></button></form><div id="helpContent"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="audioFile" hidden accept="audio/*,video/mp4,video/webm,.wav">
+<input type="file" id="profileFile" hidden accept=".json">
+<input type="file" id="packageFile" multiple hidden accept=".zip,.png,.json">
+<input type="file" id="pieceFile" hidden accept=".png">
+<script src="/profile.js"></script>
+<script src="/vendor/jszip.min.js"></script>
+<script type="module" src="/studio/app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.webp binary
+*.zip binary
+*.task binary
+vision-local.js binary linguist-vendored
+vendor/** linguist-vendored
+vendor/jszip.min.js binary
