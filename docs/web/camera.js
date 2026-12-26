@@ -47,20 +47,31 @@ function detector(kind,runtime,report,failed){
 }
 
 export async function track(stream,signal,withHands,update,fail){
-  const video=document.createElement('video')
-  video.muted=true
-  video.playsInline=true
-  video.srcObject=stream
+  // Reading frames directly keeps capture running when requestAnimationFrame
+  // stops in a covered or minimized browser. Never retain a backlog of video.
+  let reader,video
+  if(window.MediaStreamTrackProcessor){
+    try{
+      const source=new MediaStreamTrackProcessor({track:stream.getVideoTracks()[0],maxBufferSize:1})
+      reader=source.readable.getReader()
+    }catch{}
+  }
+  if(!reader){
+    video=document.createElement('video')
+    video.muted=true
+    video.playsInline=true
+    video.srcObject=stream
+  }
   let face,hand,frame,previous=-1,seen=0,lastHands=0
   const view={pose:null,hands:[],faceState:'loading',handState:'off'}
   signal.addEventListener('abort',()=>{
     cancelAnimationFrame(frame)
     face?.close()
     hand?.close()
-    video.pause()
-    video.srcObject=null
+    reader?.cancel().catch(()=>{})
+    if(video){video.pause();video.srcObject=null}
   },{once:true})
-  const [bytes]=await Promise.all([modelFile('runtime',signal),video.play()])
+  const [bytes]=await Promise.all([modelFile('runtime',signal),video?.play()])
   if(signal.aborted)return
   const runtime=new Blob([bytes],{type:'application/wasm'})
   function hands(enabled){
@@ -113,13 +124,7 @@ export async function track(stream,signal,withHands,update,fail){
     }
     update(view)
   },fail)
-  function tick(now){
-    if(signal.aborted)return
-    if(video.readyState>=2&&video.currentTime!==previous){
-      previous=video.currentTime
-      face.sample(video,now)
-      hand?.sample(video,now)
-    }
+  function expire(now){
     if(view.pose&&now-seen>400){
       view.pose=null
       view.faceState='search'
@@ -129,8 +134,35 @@ export async function track(stream,signal,withHands,update,fail){
       view.hands=[]
       update(view)
     }
+  }
+  async function consume(){
+    while(!signal.aborted){
+      const {value,done}=await reader.read()
+      if(done){if(!signal.aborted)fail();break}
+      const now=performance.now()
+      try{
+        if(!signal.aborted){
+          expire(now)
+          await Promise.all([face.sample(value,now),hand?.sample(value,now)])
+        }
+      }finally{value.close()}
+    }
+  }
+  function tick(now){
+    if(signal.aborted)return
+    if(video.readyState>=2&&video.currentTime!==previous){
+      previous=video.currentTime
+      face.sample(video,now)
+      hand?.sample(video,now)
+    }
+    expire(now)
     frame=requestAnimationFrame(tick)
   }
-  frame=requestAnimationFrame(tick)
+  // A muted or unplugged device can stop producing frames without an ended
+  // event. Clear the previous head and hand positions even during a stall.
+  const expiry=setInterval(()=>expire(performance.now()),350)
+  signal.addEventListener('abort',()=>clearInterval(expiry),{once:true})
+  if(reader)consume().catch(()=>{if(!signal.aborted)fail()})
+  else frame=requestAnimationFrame(tick)
   return {center,hands}
 }

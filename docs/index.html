@@ -2,14 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: ws://127.0.0.1:*; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data: blob:; form-action 'none'; object-src 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pelusa Studio · Avatares 2D para VTubers y OBS</title>
-  <meta name="description" content="Prueba a Pelusa y Miso en tu navegador. Anima los avatares con el micrófono y la cámara sin instalar nada. Descarga Pelusa Studio gratis para Windows x64.">
+  <meta name="description" content="Usa a Pelusa y Miso en OBS desde la web. Anima tus avatares con la voz y la cámara, con fondo transparente y sin instalar Pelusa Studio.">
   <meta name="theme-color" content="#111019">
   <link rel="canonical" href="https://mauricioperera.github.io/pelusa-studio/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pelusa Studio · Dale vida a tu avatar">
-  <meta property="og:description" content="Prueba a Pelusa y Miso en tu navegador. Descarga el estudio portátil para Windows y lleva tu personaje a OBS.">
+  <meta property="og:description" content="Lleva a Pelusa y Miso a OBS directamente desde tu navegador. Fondo transparente, sin controles y sin instalar Pelusa Studio.">
   <meta property="og:url" content="https://mauricioperera.github.io/pelusa-studio/">
   <meta property="og:image" content="https://mauricioperera.github.io/pelusa-studio/web/portada.jpg">
   <meta property="og:image:width" content="1200">
@@ -18,8 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./web/brand.svg" type="image/svg+xml">
   <link rel="preload" href="./web/outfit.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./web/site.css?v=2">
-  <script type="module" src="./web/site.js?v=2"></script>
+  <link rel="stylesheet" href="./web/site.css?v=3">
+  <link rel="stylesheet" href="./web/obs-panel.css">
+  <script type="module" src="./web/site.js?v=3"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="icons">
@@ -55,6 +57,7 @@
     </a>
     <nav aria-label="Principal">
       <a href="#demo">Demo</a>
+      <a href="#obs" class="obs-link" hidden>Usar en OBS</a>
       <a href="#como-funciona">Cómo funciona</a>
       <a href="#preguntas">Preguntas frecuentes</a>
     </nav>
@@ -65,12 +68,48 @@
       <div class="intro">
         <p class="kicker"><svg aria-hidden="true"><use href="#voice"/></svg> Estudio para VTubers</p>
         <h1 id="title">Dale vida a<br><span>tu avatar.<svg viewBox="0 0 434 32" aria-hidden="true" preserveAspectRatio="none"><path d="M4 23C104 2 243-3 428 17C286 9 152 15 83 27" /></svg></span></h1>
-        <p class="lead"><a href="#demo">Prueba a Pelusa y Miso</a> con tu micrófono y tu cámara, sin instalar nada. Para transmitir en OBS, usa la versión portátil.</p>
+        <p class="lead"><a href="#demo">Anima a Pelusa y Miso</a> con tu voz y tu cámara. Llévalos a OBS con fondo transparente, directamente desde el navegador.</p>
         <div class="cta">
+          <a class="obs-link go-obs" href="#obs" hidden><svg aria-hidden="true"><use href="#layers"/></svg>Usar en OBS</a>
           <a class="download" href="https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip"><svg aria-hidden="true"><use href="#windows"/></svg>Descargar para Windows<svg aria-hidden="true"><use href="#download"/></svg></a>
-          <p>Gratis <i></i> Windows x64 <i></i> Sin instalación</p>
+          <p>Gratis <i></i> Sin instalación <i></i> Windows x64 portátil</p>
         </div>
       </div>
+      <section id="obs" hidden aria-labelledby="obs-title">
+        <div class="obs-top">
+          <a id="obs-back" href="#inicio"><svg aria-hidden="true"><use href="#back"/></svg>Inicio</a>
+          <span id="obs-state" role="status">Sin conectar</span>
+        </div>
+        <h2 id="obs-title" tabindex="-1">Tu avatar en <span>OBS</span></h2>
+        <div id="obs-setup">
+          <p>En OBS 28 o posterior, abre <strong>Herramientas → Ajustes del servidor WebSocket</strong>. Habilita el servidor, mantén la autenticación activada y aplica los cambios.</p>
+          <form id="obs-form" autocomplete="off">
+            <label>Contraseña de OBS<input type="password" id="obs-password" placeholder="Contraseña del servidor" autocomplete="off" spellcheck="false" maxlength="512"></label>
+            <label>Puerto<input id="obs-port" type="number" min="1" max="65535" required value="4455" inputmode="numeric"></label>
+            <p>Copia la contraseña desde <strong>Mostrar información de conexión</strong> antes del directo. Si el navegador solicita acceso a la red local, permítelo para conectar con OBS en este equipo.</p>
+            <button type="submit" class="obs-main" id="obs-connect"><svg aria-hidden="true"><use href="#layers"/></svg>Conectar a OBS</button>
+          </form>
+        </div>
+        <div id="obs-active" hidden>
+          <p>Elige a quién mostrar y activa el micrófono o la cámara en la demo. Puedes cambiar de personaje durante el directo.</p>
+          <div id="obs-modes" role="group" aria-label="Personajes en OBS">
+            <button data-show="pelusa">Pelusa</button><button data-show="duo">Los dos</button><button data-show="miso">Miso</button>
+          </div>
+          <button class="obs-main" id="obs-add"><svg aria-hidden="true"><use href="#layers"/></svg>Añadir a la escena actual</button>
+          <p id="obs-result" role="status"></p>
+        </div>
+        <p id="obs-error" class="problem" role="alert" hidden></p>
+        <p class="obs-notice">Mantén esta pestaña abierta. Mientras esté conectada, los dispositivos que actives seguirán funcionando en segundo plano. Pausa o desconecta para apagarlos.</p>
+        <button id="obs-stop" hidden>Desconectar</button>
+        <div class="obs-manual">
+          <div><strong>Fuente de navegador</strong><a id="obs-preview" href="./obs.html" target="_blank" rel="noopener">Vista limpia <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+          <div class="obs-address">
+            <input id="obs-url" aria-label="URL de la fuente web de OBS" readonly>
+            <button id="obs-copy"><svg aria-hidden="true"><use href="#copy-icon"/></svg><span>Copiar</span></button>
+          </div>
+          <p>Para añadirla a mano, pega esta URL en una fuente <strong>Navegador</strong> de 1080 × 1080. Conecta OBS para enviar los movimientos.</p>
+        </div>
+      </section>
       <div class="showcase">
         <section class="player" id="demo" aria-label="Demo interactiva de Pelusa y Miso" data-mode="duo" data-paused="false">
           <div class="stage">
@@ -146,13 +185,15 @@
         <p class="kicker">Cómo funciona</p>
         <h2 id="how-title">Tu primer directo <br>en tres pasos.</h2>
         <ol>
-          <li><h3>Abre Pelusa Studio</h3><p><a href="https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip">Descarga el ZIP</a>, elige <strong>Extraer todo</strong> y haz doble clic en <strong>Pelusa Studio.cmd</strong>.</p></li>
-          <li><h3>Elige tu personaje</h3><p>Activa el micrófono y la cámara. Mira al frente, pulsa <strong>Centrar</strong> y calibra tu voz en 12 segundos.</p></li>
-          <li><h3>Añádelo a OBS</h3><p>Mantén el estudio abierto. Crea una fuente <strong>Navegador</strong> de 1080 × 1080 y pega esta dirección.</p>
+          <li><h3>Conecta la web con OBS</h3><p>Abre OBS en este equipo. Pulsa <a href="#obs">Usar en OBS</a> y sigue las indicaciones para conectar su servidor WebSocket.</p></li>
+          <li><h3>Elige a tus protagonistas</h3><p>Usa a Pelusa, a Miso o a los dos. Activa el micrófono y la cámara. Mira al frente y pulsa <strong>Centrar</strong>.</p></li>
+          <li><h3>Añádelos a tu escena</h3><p>Pulsa <strong>Añadir a la escena actual</strong>. Mantén la pestaña abierta y ajusta la posición en OBS. El público solo verá los avatares.</p></li>
+        </ol>
+        <details class="portable"><summary>¿Usas la versión portátil?</summary>
+            <p><a href="https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip">Descarga el ZIP</a>, extráelo y abre <strong>Pelusa Studio.cmd</strong>. Para esa versión, usa esta fuente Navegador de 1080 × 1080 con el estudio local abierto.</p>
             <div class="address"><code>http://127.0.0.1:17843/obs.html</code><button id="copy" aria-label="Copiar dirección de OBS" title="Copiar dirección de OBS" hidden><svg><use href="#copy-icon"/></svg></button></div>
             <span id="copied" role="status"></span>
-          </li>
-        </ol>
+        </details>
       </div>
       <figure>
         <a class="screen" href="./web/studio.webp" aria-label="Ampliar la captura del estudio">
@@ -168,7 +209,9 @@
         <details><summary>¿Es gratis? ¿Qué necesito para usarlo?</summary><p>Sí. Pelusa Studio es de <a href="https://github.com/MauricioPerera/pelusa-studio/blob/main/LICENSE">código abierto con licencia MIT</a>. La edición portátil incluye Node.js y los modelos de seguimiento. Funciona en Windows x64 con Edge o Chrome y se abre desde la carpeta extraída. OBS es opcional.</p></details>
         <details><summary>¿Puedo crear mi propio personaje?</summary><p>Sí. En <strong>Personajes</strong> puedes importar un ZIP o generar instrucciones para una IA. Empieza con la <a href="https://github.com/MauricioPerera/pelusa-studio/blob/main/docs/CREAR-PERSONAJE.md">guía para crear personajes</a> o descarga la <a href="./Miso-IA.zip" download>plantilla de Miso</a> con dos imágenes.</p></details>
         <details><summary>¿Cómo pruebo mi voz y mis gestos sin instalar nada?</summary><p>En la <a href="#demo">demo</a>, activa <strong>Micrófono</strong> para mover la boca o <strong>Cámara</strong> para seguir la cabeza, la mirada, los guiños y las manos. Puedes usar ambos a la vez. Concede los permisos en el navegador y mira al frente con los ojos abiertos. Toca un personaje para verlo solo. En Ajustes puedes elegir las entradas y cambiar la sensibilidad.</p></details>
-        <details><summary>¿La demo graba mi voz o muestra mi cámara?</summary><p>La demo procesa el sonido y la imagen en tu navegador. Solo ves a los personajes. No se guarda ni se envía tu voz o video, y el micrófono no suena por los altavoces. Al pausar la demo o cambiar de pestaña se apagan los dispositivos. También puedes probar los botones de gestos sin dar permisos.</p></details>
+        <details><summary>¿Puedo transmitir desde la web sin instalar Pelusa Studio?</summary><p>Sí. Abre <a href="#obs">Usar en OBS</a> en Chrome o Edge en el mismo equipo que OBS. Mantén la autenticación habilitada y concede acceso a la red local si el navegador lo solicita. La URL por sí sola muestra los avatares en reposo. La conexión local envía los movimientos al programa. La web nunca inicia una transmisión ni una grabación.</p></details>
+        <details><summary>¿Puedo poner a cada personaje en una fuente distinta?</summary><p>Sí. Copia el enlace de <a href="./obs.html?avatar=pelusa" target="_blank" rel="noopener">Pelusa</a> o de <a href="./obs.html?avatar=miso" target="_blank" rel="noopener">Miso</a> en una fuente Navegador de OBS. Cada enlace mantiene su personaje aunque cambies la selección de la demo. Puedes colocar las dos fuentes en lugares distintos. Ambas siguen tus movimientos con la misma conexión.</p></details>
+        <details><summary>¿La demo graba mi voz o muestra mi cámara?</summary><p>La voz y la imagen se procesan en el navegador, sin grabarlas ni enviarlas. Al conectar OBS, sus fuentes de navegador reciben los movimientos dibujados. La demo normal apaga los dispositivos al cambiar de pestaña. Con OBS conectado siguen activos hasta pausar, desconectar o cerrar la página.</p></details>
         <details><summary>¿Dónde guarda el programa mis personajes?</summary><p>La versión portátil guarda los perfiles en el navegador y los personajes importados en <code>app/.pelusa</code>. Exporta una copia de tus personajes y perfiles antes de cambiar de equipo.</p></details>
         <details><summary>¿Cómo hago que se oiga mi voz en OBS?</summary><p>La fuente Navegador muestra el personaje sobre tu escena. Para que el público te escuche, añade tu micrófono como entrada de audio en el mezclador de OBS.</p></details>
       </div>

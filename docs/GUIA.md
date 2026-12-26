@@ -1,6 +1,39 @@
 # Pelusa Studio
 
-## Primera sesión
+## OBS desde la web
+
+Usa [el panel web](https://mauricioperera.github.io/pelusa-studio/#obs) en Chrome o Edge con OBS en el mismo equipo. No necesitas descargar Pelusa Studio. La fuente muestra solo al personaje o al dúo, con fondo transparente.
+
+1. Abre **Herramientas → Ajustes del servidor WebSocket** en OBS. Activa **Habilitar servidor WebSocket**, conserva la autenticación y aplica los cambios. [OBS incluye WebSocket desde la versión 28](https://github.com/obsproject/obs-websocket#downloads).
+2. Antes de compartir la pantalla, abre **Mostrar información de conexión**. Copia la contraseña del servidor al panel web y comprueba el puerto, normalmente `4455`. Cierra esa ventana de OBS antes del directo.
+3. Pulsa **Conectar a OBS**. Si el navegador pregunta si la página puede acceder a la red local o a este equipo, permite la conexión. El panel solo se conecta a `127.0.0.1`. No guarda la contraseña ni la incluye en las URL.
+4. Selecciona en OBS la escena de programa que quieras usar. Pulsa **Añadir a la escena actual** en la web. La fuente **Pelusa Studio · Web** aparece abajo a la derecha. Puedes arrastrarla y redimensionarla. Si ya existe en la escena, el botón conserva su posición y visibilidad.
+5. Elige el personaje y activa **Micrófono**, **Cámara** o ambos. Mira al frente con los ojos abiertos para centrarte. Prueba también los botones de gestos. Para transmitir tu voz, añade el micrófono al mezclador de OBS.
+
+Mantén abierta y conectada una sola pestaña del panel. Puedes cambiar de ventana. Con la conexión activa, los dispositivos continúan funcionando en segundo plano. **Pausa** apaga las entradas y mantiene la conexión. **Desconectar y apagar dispositivos** termina la sesión sin borrar la fuente. Al volver a abrir el panel basta con conectar y activar las entradas.
+
+### Añadir la fuente a mano
+
+En OBS agrega una [fuente Navegador](https://obsproject.com/kb/browser-source), desmarca **Archivo local** y usa 1080 × 1080. Copia la URL que corresponda. Para mostrar los movimientos también hace falta conectar el panel web.
+
+| Salida | URL |
+| --- | --- |
+| Seguir la selección del panel | `https://mauricioperera.github.io/pelusa-studio/obs.html` |
+| Pelusa | `https://mauricioperera.github.io/pelusa-studio/obs.html?avatar=pelusa` |
+| Miso | `https://mauricioperera.github.io/pelusa-studio/obs.html?avatar=miso` |
+| Los dos | `https://mauricioperera.github.io/pelusa-studio/obs.html?avatar=duo` |
+
+Para colocar a Miso y Pelusa en esquinas distintas, crea dos fuentes con sus respectivos enlaces. Ambas reciben los movimientos de la misma persona. La URL de la fuente no tiene controles ni solicita permisos de cámara o micrófono.
+
+### Si algo falla
+
+- **No conecta**. Revisa que OBS esté abierto, el servidor esté habilitado y el puerto y la contraseña correspondan al equipo actual. Si denegaste el permiso de red local, revisa los permisos del sitio en el navegador y vuelve a conectar.
+- **La fuente está vacía**. Espera a que carguen los dibujos, verifica que el ojo esté activado y usa **Actualizar** en las propiedades de la fuente. Comprueba también que la fuente esté encima de la captura de pantalla.
+- **Solo ves los personajes en reposo**. Confirma que el panel diga **OBS conectado**. Pulsa **Saludar** para probar la conexión antes de usar los dispositivos. Si falta el movimiento de la boca, revisa el medidor y la sensibilidad del micrófono. El enlace local de la edición de escritorio requiere que esa aplicación esté abierta.
+
+La voz y las imágenes se procesan en el navegador. La página envía a OBS los valores que dibujan el personaje, por ejemplo la forma de la boca y el giro de cabeza. El [evento de obs-browser](https://github.com/obsproject/obs-browser#obs-websocket-vendor) llega a todas las fuentes de navegador de OBS. La web no inicia emisiones ni grabaciones.
+
+## Primera sesión en la edición de escritorio
 
 1. En Windows x64, descarga **Pelusa-Studio-Windows-x64.zip**, elige **Extraer todo** y abre **Pelusa Studio.cmd** desde la carpeta extraída. La edición portátil incluye Node.js. Si usas el código fuente, ejecuta `node server.cjs` con Node.js 22 o superior y abre http://127.0.0.1:17843/ en Chrome o Edge.
 2. En **Estudio**, enciende el interruptor de **Micrófono** y concede permiso. Elige la entrada por su nombre. Algunos navegadores muestran los nombres solo tras conceder permiso. Habla y busca movimiento en el medidor.
@@ -64,7 +97,7 @@ La ganancia de análisis afecta a la animación. El WAV mantiene el sonido captu
 - Una vocal debe tener al menos 500 ms de señal válida. La guía rechaza saturación grave, muestras sin voz, contraste insuficiente o patrones casi idénticos. Solo sustituye el perfil al confirmar el guardado.
 - La misma señal PCM, versión y ajustes producen las mismas decisiones por bloque. El navegador, la sala y el propio micrófono pueden cambiar el audio de una toma nueva. La velocidad del dibujo y los parpadeos automáticos también pueden variar. La clasificación de cinco vocales es una aproximación para animar, no una transcripción.
 
-## OBS y privacidad
+## OBS y privacidad en la edición de escritorio
 
 Copia la dirección de **Salida OBS**. Añade **Navegador** en la escena, desactiva «Archivo local», pega http://127.0.0.1:17843/obs.html y usa un lienzo de 1080 × 1080. Ponlo sobre la captura de pantalla y escala conservando la proporción. La salida transparente no muestra los botones ni la cámara. Los fondos del estudio solo cambian la vista previa. Si ya tenías configurada la fuente de Pelusa, usa **Actualizar** en sus propiedades tras instalar esta versión.
 

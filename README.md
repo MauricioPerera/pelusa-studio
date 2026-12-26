@@ -2,7 +2,7 @@
 
 Convierte tu voz y tus gestos en la actuación de un personaje 2D para OBS. Pelusa Studio funciona en tu equipo, con el micrófono y la cámara que elijas. Incluye dos personajes, **Pelusa** y **Miso**.
 
-**[Probar con mi voz y mi cámara](https://mauricioperera.github.io/pelusa-studio/#demo)** · [Descargar para Windows x64 (ZIP portátil)](https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip) · [Ver versiones](https://github.com/MauricioPerera/pelusa-studio/releases)
+**[Usar en OBS desde la web](https://mauricioperera.github.io/pelusa-studio/#obs)** · [Probar la demo](https://mauricioperera.github.io/pelusa-studio/#demo) · [Descargar para Windows x64 (ZIP portátil)](https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip) · [Ver versiones](https://github.com/MauricioPerera/pelusa-studio/releases)
 
 ![Pelusa y Miso mueven la cabeza, guiñan un ojo y saludan con las manos](docs/demo.webp)
 
@@ -14,7 +14,17 @@ Abre la [demo](https://mauricioperera.github.io/pelusa-studio/#demo) en Chrome o
 - Mira al frente con los ojos abiertos y pulsa **Centrar**. Prueba a inclinar la cabeza, guiñar un ojo o levantar la mano. La primera vez que actives la cámara, el navegador cargará los modelos de seguimiento.
 - Toca a Pelusa o a Miso para verlo solo. Pulsa **Ver a los dos** para volver al dúo.
 
-El audio y el video se procesan en tu navegador. La demo no los graba ni los envía. Al pausar, cambiar de pestaña o dejar la demo fuera de la pantalla, se apagan los dispositivos. Para transmitir en OBS, usa el estudio de escritorio.
+El audio y el video se procesan en tu navegador. La demo no los graba ni los envía. Si OBS está desconectado, los dispositivos se apagan automáticamente al cambiar de pestaña o dejar la demo fuera de la pantalla.
+
+## Usar en OBS sin descargar Pelusa Studio
+
+1. En OBS 28 o posterior, abre **Herramientas → Ajustes del servidor WebSocket**. Habilita el servidor, mantén activada la autenticación y aplica los cambios.
+2. Abre [Usar en OBS](https://mauricioperera.github.io/pelusa-studio/#obs) en Chrome o Edge en el mismo equipo. Antes del directo, copia la contraseña desde **Mostrar información de conexión**. Comprueba el puerto, pulsa **Conectar a OBS** y permite el acceso a la red local si se solicita.
+3. Elige **Pelusa**, **Miso** o **Los dos**. Pulsa **Añadir a la escena actual** y activa los dispositivos que quieras usar. Puedes mover la fuente transparente y cambiar de personaje durante el directo.
+
+Para añadirla a mano, usa una fuente **Navegador** con la URL `https://mauricioperera.github.io/pelusa-studio/obs.html` y un tamaño de 1080 × 1080. Mantén la pestaña de control abierta y conectada para enviar los movimientos. Al cambiar de pestaña, las entradas activas siguen funcionando hasta que pauses o desconectes. Si quieres que se oiga tu voz, configura el micrófono en el mezclador de OBS.
+
+La [guía](docs/GUIA.md) incluye enlaces para colocar a los personajes por separado y ayuda para resolver problemas de conexión.
 
 ## Windows x64 sin instalación
 
@@ -44,7 +54,7 @@ Abre [Pelusa Studio](http://127.0.0.1:17843/) en el navegador. Las bibliotecas n
 2. Activa **Cámara** y pulsa **Centrar** mirando al frente con ambos ojos abiertos. El personaje puede girar la cabeza con el torso fijo, seguir tu mirada, guiñar cada ojo y mover ambas manos.
 3. En **Personajes**, elige un avatar o importa uno propio. Puedes empezar con [dos imágenes de Miso](docs/Miso-IA.zip) o con [sus piezas separadas](docs/Miso.zip).
 
-## Transmitir con OBS
+## Transmitir con OBS desde el estudio de escritorio
 
 Mantén el panel de Pelusa Studio abierto. En OBS, añade una fuente **Navegador** con la URL `http://127.0.0.1:17843/obs.html` y un tamaño de **1080 × 1080**. Colócala encima de la captura de pantalla y ajusta su tamaño y posición. La fuente muestra el personaje con fondo transparente y sin controles.
 

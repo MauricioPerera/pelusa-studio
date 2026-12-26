@@ -1,4 +1,7 @@
-import {liveInputs} from './live.js'
+import {liveInputs} from './live.js?v=3'
+import {loadActor} from './actors.js'
+import {encodeActor} from './frames.js'
+import {obsPanel} from './obs-panel.js'
 
 const $=selector=>document.querySelector(selector)
 const player=$('#demo')
@@ -11,21 +14,9 @@ const performers=[...document.querySelectorAll('[data-actor]')]
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x))
 
 // The animated preview works before and independently of device permissions.
-async function actor(button,{specs,movement}){
-  const id=button.dataset.actor
-  const {manifest,rects}=specs[id]
-  const image=new Image()
-  image.src=new URL(id+'.webp',import.meta.url).href
-  await image.decode()
-  const assets={}
-  for(const [part,[x,y,w,h]] of Object.entries(rects)){
-    const layer=document.createElement('canvas')
-    layer.width=w
-    layer.height=h
-    layer.getContext('2d').drawImage(image,x,y,w,h,0,0,w,h)
-    assets[part]=layer
-  }
-  return {button,id,rig:{manifest,assets},canvas:button.querySelector('canvas'),tween:movement()}
+async function actor(button,engine){
+  const cast=await loadActor(button.querySelector('canvas'),button.dataset.actor,engine)
+  return {...cast,button}
 }
 
 function animate(cast,render){
@@ -38,14 +29,19 @@ function animate(cast,render){
     active=''
     actions.forEach(button=>button.classList.remove('active'))
     if(paused)setPaused(false)
-  })
+  },()=>obs.connected(),background)
+  const obs=obsPanel({select,background,refresh:()=>{draw();wake()},stopDevices:()=>{
+    live.stopAll('OBS desconectado. Dispositivos apagados.')
+    cast.forEach(actor=>actor.tween.reset())
+    draw()
+  }})
 
   function pose(actor,index,{voice,video}){
     const blue=actor.id==='pelusa',sign=blue?-1:1
     const time=clock+index*1.36
     const looking=!paused&&clock<gaze.until
     const loop=clock%14
-    const wave=active==='wave'?elapsed:!active&&!paused&&!live.active()?loop-(blue?0:6.2):-1
+    const wave=active==='wave'?elapsed:!active&&!paused&&!live.active()&&!obs.opened()?loop-(blue?0:6.2):-1
     const hello=wave>=0&&wave<1.87
     const winking=active==='wink'?elapsed-index*.08:-1
     const wink=clamp(Math.min(winking*6,(.85-winking)*6))
@@ -78,15 +74,15 @@ function animate(cast,render){
     actor.seen=true
     const {pose:state}=actor.tween.sample(face,performance.now())
     const lift=talking&&mouth?1.015:1+(voice?.motion||0)*.024
-    render(actor.canvas,actor.rig,mouth,state,null,lift)
+    if(!actor.button.hidden&&showing&&!document.hidden)render(actor.canvas,actor.rig,mouth,state,null,lift)
+    if(obs.opened())return encodeActor(mouth,lift,state)
   }
   function draw(){
     const sample=live.read(performance.now())
-    for(const [i,actor] of cast.entries())if(!actor.button.hidden)pose(actor,i,sample)
+    if(obs.opened())obs.push(JSON.stringify([mode,...cast.map((actor,i)=>pose(actor,i,sample))]))
+    else for(const [i,actor] of cast.entries())if(!actor.button.hidden)pose(actor,i,sample)
   }
-  function tick(now){
-    frame=0
-    if(!showing||document.hidden||(paused&&!active))return
+  function advance(now){
     if(!last||now-last>=32){
       const dt=last?clamp((now-last)/1000,0,.085):0
       last=now
@@ -100,6 +96,17 @@ function animate(cast,render){
       }
       draw()
     }
+  }
+  // Chromium suspends animation frames when OBS or a game covers this tab.
+  // In that case the audio worklet and the camera drive the output clock.
+  function background(){
+    const now=performance.now()
+    if(obs.connected()&&(!showing||document.hidden||now-last>90)&&(!paused||active))advance(now)
+  }
+  function tick(now){
+    frame=0
+    if(!showing||document.hidden||(paused&&!active))return
+    advance(now)
     if(!paused||active)frame=requestAnimationFrame(tick)
   }
   function wake(){
@@ -121,7 +128,7 @@ function animate(cast,render){
       actions.forEach(b=>b.classList.remove('active'))
       cancelAnimationFrame(frame)
       frame=0
-      if(wasLive){
+      if(wasLive||obs.connected()){
         cast.forEach(actor=>actor.tween.reset())
         draw()
       }
@@ -129,6 +136,7 @@ function animate(cast,render){
   }
   function select(next){
     mode=next
+    obs.changed(mode)
     player.dataset.mode=mode
     back.hidden=mode==='duo'
     $('.demo-label').hidden=!back.hidden
@@ -177,12 +185,13 @@ function animate(cast,render){
   new IntersectionObserver(([entry])=>{
     showing=entry.isIntersecting
     if(showing)wake()
-    else live.stopAll('Dispositivos apagados al salir de la demo.')
+    else if(!obs.connected())live.stopAll('Dispositivos apagados al salir de la demo.')
   }).observe(player)
   document.addEventListener('visibilitychange',wake)
   draw()
   player.classList.add('ready')
   setPaused(paused)
+  obs.navigate()
 }
 
 async function start(){

@@ -33,7 +33,7 @@ async function microphone(audio,stream,signal,threshold,receive,fail){
   return {adjust}
 }
 
-export function liveInputs(onStart){
+export function liveInputs(onStart,keepActive,onSample){
   const box=$('#live'),menu=$('#settings'),options=$('#options')
   const note=$('#live-note span'),center=$('#center'),level=$('#level')
   const sensitivity=$('#sensitivity'),useHands=$('#use-hands')
@@ -174,9 +174,10 @@ export function liveInputs(onStart){
         session.control=await microphone(audio,stream,signal,threshold,data=>{
           lastAudio=performance.now()
           voice=data
+          onSample()
         },fail)
       }else{
-        const {track}=await import('./camera.js')
+        const {track}=await import('./camera.js?v=3')
         if(signal.aborted)return
         session.control=await track(stream,signal,useHands.checked,state=>{
           if(signal.aborted)return
@@ -186,6 +187,7 @@ export function liveInputs(onStart){
             sync(cam)
           }
           refreshStatus()
+          onSample()
         },()=>fail(Error('Seguimiento no disponible')))
       }
       clearTimeout(timeout)
@@ -222,7 +224,7 @@ export function liveInputs(onStart){
   })
   window.addEventListener('pagehide',()=>stopAll('Dispositivos apagados.'))
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)stopAll('Dispositivos apagados al ocultar la página.')
+    if(document.hidden&&!keepActive())stopAll('Dispositivos apagados al ocultar la página.')
   })
   box.hidden=false
   return {
