@@ -1,6 +1,7 @@
-import * as engine from './engine.js'
+import * as engine from './engine.js?v=4'
 import {loadActor} from './actors.js'
-import {decodeFrame,eventName,modes} from './frames.js'
+import {decodeFrame,eventName,modes} from './frames.js?v=4'
+import {names} from './expression-core.js?v=4'
 
 // The source never opens a socket, asks for devices or displays UI. OBS
 // delivers custom events via obs-browser, even in a different browser profile.
@@ -17,14 +18,14 @@ function draw(mode,poses){
     engine.render(canvas,rig,mouth,face,null,scale)
   }
 }
-function receive(data){
+function receive(data,levels){
   if(data==='idle'){
     last=-Infinity
     mostRecent=null
     if(cast.length)rest()
     return
   }
-  const frame=decodeFrame(data)
+  const frame=decodeFrame(data,names,levels)
   if(!frame)return
   last=performance.now()
   mostRecent=frame
@@ -35,7 +36,7 @@ function paint(){
   queued=0
   if(mostRecent&&performance.now()-last<1600)draw(pinned||mostRecent.mode,mostRecent)
 }
-window.addEventListener(eventName,event=>receive(event.detail?.frame))
+window.addEventListener(eventName,event=>receive(event.detail?.frame,event.detail?.expressions))
 // A separate preview tab on the same website can use BroadcastChannel.
 // The actual OBS connection does not rely on shared browser storage.
 if(!window.obsstudio&&window.BroadcastChannel){

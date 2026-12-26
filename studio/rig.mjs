@@ -2,6 +2,7 @@ import {PARTS,SIDES,filesFor,clamp,validateAvatar} from './format.mjs'
 import {drawBust} from './articulation.mjs'
 import {drawArms} from './arms.mjs'
 import {movement} from './movement.mjs'
+import {accents,expressiveMouth} from './expressions.mjs'
 
 async function load(src){
   const img=new Image()
@@ -98,7 +99,8 @@ export function render(canvas,rig,key='',face=null,blend=null,motion=1){
   drawBust(ctx,rig,face,motion,()=>features(ctx,rig,key,face,blend))
   drawArms(ctx,rig,face?.hands)
 }
-function features(ctx,{manifest:{layers,travel},assets},key,face,blend){
+function features(ctx,rig,key,face,blend){
+  const {manifest:{layers,travel},assets}=rig
   for(const side of SIDES){
     const value=side==='izq'?face?.left:face?.right
     const blink=clamp(Math.max(face?.blink||0,value||0),0,1)
@@ -119,7 +121,9 @@ function features(ctx,{manifest:{layers,travel},assets},key,face,blend){
       ctx.restore()
     }
   }
+  accents(ctx,rig,face?.expressions)
   function mouth(v,alpha){
+    if(face?.expressions)return expressiveMouth(ctx,rig,v,face.expressions,alpha)
     const layer=v||'reposo'
     ctx.save()
     ctx.globalAlpha=alpha

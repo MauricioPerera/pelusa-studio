@@ -145,6 +145,29 @@ async function check(browser,url){
   await emit(output,'{"bad":[]}')
   assert.equal(await output.getAttribute('body','data-mode'),'duo')
   console.log('✓ Transparencia, fuente independiente sin controles, dúo y selección fija')
+  await page.click('#open-gestures')
+  await page.waitForFunction(()=>JSON.parse(window.frames.at(-1))[3]?.[0]===100)
+  const smileFrame=await page.evaluate(()=>window.frames.at(-1))
+  assert.deepEqual(JSON.parse(smileFrame)[3],[100,0,0,0,0,0,0,0,0])
+  for(const target of [output,fixed]){
+    const outcomes=await target.evaluate(async packet=>{
+      const canvas=Array.from(document.querySelectorAll('canvas')).filter(c=>c.offsetWidth>0)
+      const draw=async values=>{
+        const frame=JSON.stringify(values)
+        window.dispatchEvent(new CustomEvent('pelusaStudioMotionV1',{detail:{frame}}))
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+        return canvas.map(c=>c.toDataURL())
+      }
+      const full=JSON.parse(packet),legacy=full.slice(0,3)
+      const idle=await draw(legacy)
+      const smile=await draw(full)
+      const invalid=await draw([...legacy,[151,...full[3].slice(1)]])
+      return idle.map((image,i)=>image!==smile[i]&&image===invalid[i])
+    },smileFrame)
+    assert(outcomes.length&&outcomes.every(Boolean))
+  }
+  await page.click('#close-gestures')
+  console.log('✓ Las expresiones cambian ambos dibujos y la fuente fija. Se ignoran valores fuera de rango')
   await page.click('#microphone')
   await page.waitForSelector('#microphone[aria-checked=true]:not(.pending)')
   await page.evaluate(()=>{

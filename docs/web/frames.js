@@ -28,12 +28,21 @@ function decodeActor(a){
     hands:[readHand(l),readHand(r)]
   }}
 }
-export function decodeFrame(data){
+export function decodeFrame(data,gestures,levels){
   if(typeof data!=='string'||data.length>1100)return null
   try{
     const a=JSON.parse(data)
     if(!Array.isArray(a)||!modes.includes(a[0]))return null
     const pelusa=decodeActor(a[1]),miso=decodeActor(a[2])
-    return pelusa&&miso?{mode:a[0],pelusa,miso}:null
+    if(!pelusa||!miso)return null
+    // New web controllers append one bounded expression vector shared by
+    // both actors. An installed dock can attach it to the OBS event instead.
+    const scores=levels??a[3]
+    if(gestures&&Array.isArray(scores)&&scores.length===gestures.length&&
+       scores.every(v=>Number.isInteger(v)&&v>=0&&v<=100)){
+      const values=Object.fromEntries(gestures.map((key,i)=>[key,scores[i]/100]))
+      pelusa.face.expressions=miso.face.expressions=values
+    }
+    return {mode:a[0],pelusa,miso}
   }catch{return null}
 }

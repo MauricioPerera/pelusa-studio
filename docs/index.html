@@ -5,12 +5,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: ws://127.0.0.1:*; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data: blob:; form-action 'none'; object-src 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pelusa Studio · Avatares 2D para VTubers y OBS</title>
-  <meta name="description" content="Usa a Pelusa y Miso en OBS desde la web. Anima tus avatares con la voz y la cámara, con fondo transparente y sin instalar Pelusa Studio.">
+  <meta name="description" content="Prueba nueve expresiones de Pelusa y Miso, calibra tus gestos con la cámara y anima las vocales con tu voz. Úsalos en OBS con fondo transparente desde la web.">
   <meta name="theme-color" content="#111019">
   <link rel="canonical" href="https://mauricioperera.github.io/pelusa-studio/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pelusa Studio · Dale vida a tu avatar">
-  <meta property="og:description" content="Lleva a Pelusa y Miso a OBS directamente desde tu navegador. Fondo transparente, sin controles y sin instalar Pelusa Studio.">
+  <meta property="og:description" content="Sonríe, guiña y habla. Prueba nueve expresiones con Pelusa y Miso y lleva tu avatar a OBS desde el navegador.">
   <meta property="og:url" content="https://mauricioperera.github.io/pelusa-studio/">
   <meta property="og:image" content="https://mauricioperera.github.io/pelusa-studio/web/portada.jpg">
   <meta property="og:image:width" content="1200">
@@ -19,9 +19,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./web/brand.svg" type="image/svg+xml">
   <link rel="preload" href="./web/outfit.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./web/site.css?v=3">
+  <link rel="stylesheet" href="./web/site.css?v=4">
   <link rel="stylesheet" href="./web/obs-panel.css">
-  <script type="module" src="./web/site.js?v=3"></script>
+  <link rel="stylesheet" href="./web/expressions.css?v=4">
+  <script type="module" src="./web/site.js?v=4"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="icons">
@@ -42,6 +43,8 @@
     <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3m-4.5 5v2"/></symbol>
     <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M2 12h5m10 0h5M12 2v5m0 10v5"/></symbol>
     <symbol id="face" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M8.5 9v1.5m7-1.5v1.5M8 14q4 5 8 0"/></symbol>
+    <symbol id="smile-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8.6 8.7v1.6m6.8-1.6v1.6M8 14q4 5.3 8 0"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 5v6h6M3.4 11a8.5 8.5 0 1 1 2.2 7"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
     <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 15a2 2 0 0 1-1-2V6a3 3 0 0 1 3-3h7a2 2 0 0 1 2 1"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
@@ -57,9 +60,10 @@
     </a>
     <nav aria-label="Principal">
       <a href="#demo">Demo</a>
+      <a href="#expresiones" class="gesture-link" hidden>Expresiones</a>
       <a href="#obs" class="obs-link" hidden>Usar en OBS</a>
       <a href="#como-funciona">Cómo funciona</a>
-      <a href="#preguntas">Preguntas frecuentes</a>
+      <a href="#preguntas">Preguntas</a>
     </nav>
     <a class="github" href="https://github.com/MauricioPerera/pelusa-studio" target="_blank" rel="noopener"><svg><use href="#github"/></svg>GitHub<svg><use href="#arrow"/></svg></a>
   </header>
@@ -68,7 +72,7 @@
       <div class="intro">
         <p class="kicker"><svg aria-hidden="true"><use href="#voice"/></svg> Estudio para VTubers</p>
         <h1 id="title">Dale vida a<br><span>tu avatar.<svg viewBox="0 0 434 32" aria-hidden="true" preserveAspectRatio="none"><path d="M4 23C104 2 243-3 428 17C286 9 152 15 83 27" /></svg></span></h1>
-        <p class="lead"><a href="#demo">Anima a Pelusa y Miso</a> con tu voz y tu cámara. Llévalos a OBS con fondo transparente, directamente desde el navegador.</p>
+        <p class="lead">Sonríe, guiña un ojo y habla. <a href="#demo">Pelusa y Miso</a> siguen tus gestos y tu voz. Llévalos a OBS con fondo transparente desde el navegador.</p>
         <div class="cta">
           <a class="obs-link go-obs" href="#obs" hidden><svg aria-hidden="true"><use href="#layers"/></svg>Usar en OBS</a>
           <a class="download" href="https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip"><svg aria-hidden="true"><use href="#windows"/></svg>Descargar para Windows<svg aria-hidden="true"><use href="#download"/></svg></a>
@@ -154,18 +158,81 @@
             <div id="options" hidden>
               <label>Micrófono<select id="audio-device"><option value="">Predeterminado</option></select></label>
               <label>Cámara<select id="video-device"><option value="">Predeterminada</option></select></label>
-              <label class="sensitivity">Sensibilidad <output for="sensitivity">50 %</output>
+              <label class="sensitivity">Sensibilidad de voz <output for="sensitivity">50 %</output>
                 <input type="range" min="0" max="100" value="50" id="sensitivity">
               </label>
               <label class="hand-option"><input type="checkbox" id="use-hands" checked> Seguir las manos</label>
-              <p>Activa cada entrada para ver los dispositivos disponibles. El audio y el video se procesan aquí, sin grabarlos ni enviarlos.</p>
+              <div class="voice-row">
+                <button id="voice-start" disabled>Activa el micrófono para calibrar</button>
+                <span id="voice-duration" hidden>4 s de ambiente y 5 s de voz</span>
+              </div>
+              <section id="voice-guide" aria-label="Calibrar la voz" hidden>
+                <div role="status">
+                  <strong id="voice-title"></strong>
+                  <p id="voice-hint"></p>
+                </div>
+                <progress id="voice-progress" value="0" max="100" aria-label="Avance de la medición"></progress>
+                <div class="voice-row">
+                  <button id="voice-cancel">Cancelar</button>
+                  <button id="voice-repeat" hidden>Repetir</button>
+                  <button id="voice-apply" hidden>Aplicar</button>
+                </div>
+              </section>
+              <div class="motion-settings">
+                <label>Movimiento de cabeza <output for="head-gain">100 %</output>
+                  <input type="range" min="0" max="160" value="100" step="5" id="head-gain">
+                </label>
+                <label>Guiño izquierdo <output for="left-gain">100 %</output>
+                  <input type="range" min="60" max="250" value="100" step="5" id="left-gain">
+                </label>
+                <label>Guiño derecho <output for="right-gain">100 %</output>
+                  <input type="range" min="60" max="250" value="100" step="5" id="right-gain">
+                </label>
+              </div>
+              <p>Activa cada entrada para ver los dispositivos. Los ajustes se recuerdan en esta pestaña hasta que recargues o cierres la página.</p>
             </div>
           </div>
           <div class="controls" role="group" aria-label="Prueba un gesto sin usar dispositivos">
             <button data-action="talk" disabled><svg><use href="#voice"/></svg>Hablar</button>
             <button data-action="wink" disabled><svg><use href="#eye"/></svg>Guiñar</button>
             <button data-action="wave" disabled><svg><use href="#hand"/></svg>Saludar</button>
+            <button id="open-gestures" aria-controls="gesture-panel" aria-expanded="false" disabled><svg><use href="#smile-icon"/></svg>Expresiones</button>
           </div>
+          <section id="gesture-panel" hidden aria-label="Expresiones de la demo">
+            <div class="gesture-row">
+              <button id="close-gestures" aria-label="Volver a los gestos rápidos" title="Volver"><svg><use href="#back"/></svg></button>
+              <select aria-label="Expresión" id="gesture-choice"></select>
+              <button id="gesture-try"><svg><use href="#play"/></svg>Probar</button>
+            </div>
+            <div id="gesture-options">
+              <div class="gesture-gain">
+                <label for="gesture-level">Sensibilidad</label>
+                <input type="range" min="0" max="200" step="5" value="100" id="gesture-level">
+                <output for="gesture-level">100 %</output>
+                <button id="gesture-reset" title="Restablecer este gesto" aria-label="Restablecer este gesto"><svg><use href="#reset-icon"/></svg></button>
+              </div>
+              <label id="gesture-link" hidden><input type="checkbox" id="gesture-assist"><span></span></label>
+              <div class="gesture-bottom">
+                <p id="gesture-hint"></p>
+                <button class="solid" id="gesture-calibrate" disabled>Calibrar</button>
+              </div>
+            </div>
+            <div id="gesture-guide" hidden>
+              <div id="guide-text" role="status">
+                <strong id="guide-title"></strong>
+                <p id="guide-hint"></p>
+              </div>
+              <progress id="guide-progress" max="100" value="0" aria-label="Avance de la calibración"></progress>
+              <div class="gesture-row">
+                <button id="guide-cancel">Cancelar</button>
+                <button id="guide-repeat" hidden>Repetir</button>
+                <button class="solid" id="guide-apply" hidden>Aplicar</button>
+              </div>
+            </div>
+            <div id="gesture-signal" hidden>
+              <span>Señal</span><div><i></i><b></b></div><span id="gesture-value"></span>
+            </div>
+          </section>
           <p id="feedback" class="sr" role="status" aria-live="polite"></p>
           <a id="fallback" href="./demo.webp" hidden>Ver los gestos en una animación <svg><use href="#arrow"/></svg></a>
           <noscript><style>.controls,.booth{display:none}#fallback[hidden]{display:flex!important}</style></noscript>
@@ -176,9 +243,19 @@
       </div>
     </section>
     <section class="features shell" aria-label="Funciones">
-      <article><span><svg><use href="#mic"/></svg></span><div><h2>Sincronización de voz</h2><p>Cinco vocales adaptadas a tu voz.</p></div></article>
-      <article><span><svg><use href="#face"/></svg></span><div><h2>Seguimiento en vivo</h2><p>Cabeza, mirada, guiños y manos.</p></div></article>
+      <article><span><svg><use href="#mic"/></svg></span><div><h2>Sincronización de voz</h2><p>Cinco vocales y calibración de voz.</p></div></article>
+      <article><span><svg><use href="#face"/></svg></span><div><h2>Expresiones en vivo</h2><p>Cejas, boca, guiños y manos.</p></div></article>
       <article><span><svg><use href="#layers"/></svg></span><div><h2>Integración con OBS</h2><p>Fondo transparente, sin controles.</p></div></article>
+    </section>
+    <section id="expresiones" class="shell gesture-section" aria-labelledby="expressions-title" hidden>
+      <div class="gesture-intro">
+        <p class="kicker"><svg aria-hidden="true"><use href="#smile-icon"/></svg> Expresiones</p>
+        <h2 id="expressions-title">Tu sonrisa,<br> <span>en directo.</span></h2>
+        <p>Elige una de las nueve expresiones para verla en la demo, incluso con la cámara apagada.</p>
+        <p>Para que el avatar te siga, activa <strong>Cámara</strong> y pulsa <strong>Calibrar</strong>. Relaja el rostro, haz el gesto y vuelve al reposo. El micrófono sigue marcando las vocales mientras hablas.</p>
+        <a class="try-gestures" href="#demo">Probar mi sonrisa <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div id="gesture-grid" role="group" aria-label="Probar una expresión en la demo"></div>
     </section>
     <section class="how shell" id="como-funciona" aria-labelledby="how-title">
       <div class="steps">
@@ -186,7 +263,7 @@
         <h2 id="how-title">Tu primer directo <br>en tres pasos.</h2>
         <ol>
           <li><h3>Conecta la web con OBS</h3><p>Abre OBS en este equipo. Pulsa <a href="#obs">Usar en OBS</a> y sigue las indicaciones para conectar su servidor WebSocket.</p></li>
-          <li><h3>Elige a tus protagonistas</h3><p>Usa a Pelusa, a Miso o a los dos. Activa el micrófono y la cámara. Mira al frente y pulsa <strong>Centrar</strong>.</p></li>
+          <li><h3>Elige a tus protagonistas</h3><p>Usa a Pelusa, a Miso o a los dos. Activa el micrófono y la cámara, mira al frente y pulsa <strong>Centrar</strong>. Ajusta tus gestos en <strong>Expresiones</strong>.</p></li>
           <li><h3>Añádelos a tu escena</h3><p>Pulsa <strong>Añadir a la escena actual</strong>. Mantén la pestaña abierta y ajusta la posición en OBS. El público solo verá los avatares.</p></li>
         </ol>
         <details class="portable"><summary>¿Usas la versión portátil?</summary>
@@ -208,7 +285,8 @@
       <div class="questions">
         <details><summary>¿Es gratis? ¿Qué necesito para usarlo?</summary><p>Sí. Pelusa Studio es de <a href="https://github.com/MauricioPerera/pelusa-studio/blob/main/LICENSE">código abierto con licencia MIT</a>. La edición portátil incluye Node.js y los modelos de seguimiento. Funciona en Windows x64 con Edge o Chrome y se abre desde la carpeta extraída. OBS es opcional.</p></details>
         <details><summary>¿Puedo crear mi propio personaje?</summary><p>Sí. En <strong>Personajes</strong> puedes importar un ZIP o generar instrucciones para una IA. Empieza con la <a href="https://github.com/MauricioPerera/pelusa-studio/blob/main/docs/CREAR-PERSONAJE.md">guía para crear personajes</a> o descarga la <a href="./Miso-IA.zip" download>plantilla de Miso</a> con dos imágenes.</p></details>
-        <details><summary>¿Cómo pruebo mi voz y mis gestos sin instalar nada?</summary><p>En la <a href="#demo">demo</a>, activa <strong>Micrófono</strong> para mover la boca o <strong>Cámara</strong> para seguir la cabeza, la mirada, los guiños y las manos. Puedes usar ambos a la vez. Concede los permisos en el navegador y mira al frente con los ojos abiertos. Toca un personaje para verlo solo. En Ajustes puedes elegir las entradas y cambiar la sensibilidad.</p></details>
+        <details><summary>¿Cómo pruebo mi voz y mis gestos sin instalar nada?</summary><p>En la <a href="#demo">demo</a>, activa <strong>Micrófono</strong> para mover la boca y <strong>Cámara</strong> para seguir el rostro y las manos. Mira al frente con los ojos abiertos. En Ajustes puedes elegir los dispositivos, ajustar la cabeza y cada guiño, y pulsar <strong>Calibrar voz</strong>. Guarda silencio cuatro segundos, habla cinco y revisa la sensibilidad propuesta antes de aplicarla.</p></details>
+        <details><summary>¿Cómo calibro una expresión o hago un guiño con la ceja?</summary><p>Abre <strong>Expresiones</strong> en la demo, elige un gesto y pulsa <strong>Calibrar</strong> con la cámara activa. Sigue los tres pasos y pulsa <strong>Aplicar</strong>. Si te cuesta guiñar, elige la ceja de ese lado y activa el guiño asistido. El 0 % desactiva un gesto. La detección de la lengua es experimental, empieza desactivada y necesita buena luz. La demo recuerda los ajustes por cámara hasta que recargues o cierres la página.</p></details>
         <details><summary>¿Puedo transmitir desde la web sin instalar Pelusa Studio?</summary><p>Sí. Abre <a href="#obs">Usar en OBS</a> en Chrome o Edge en el mismo equipo que OBS. Mantén la autenticación habilitada y concede acceso a la red local si el navegador lo solicita. La URL por sí sola muestra los avatares en reposo. La conexión local envía los movimientos al programa. La web nunca inicia una transmisión ni una grabación.</p></details>
         <details><summary>¿Puedo poner a cada personaje en una fuente distinta?</summary><p>Sí. Copia el enlace de <a href="./obs.html?avatar=pelusa" target="_blank" rel="noopener">Pelusa</a> o de <a href="./obs.html?avatar=miso" target="_blank" rel="noopener">Miso</a> en una fuente Navegador de OBS. Cada enlace mantiene su personaje aunque cambies la selección de la demo. Puedes colocar las dos fuentes en lugares distintos. Ambas siguen tus movimientos con la misma conexión.</p></details>
         <details><summary>¿La demo graba mi voz o muestra mi cámara?</summary><p>La voz y la imagen se procesan en el navegador, sin grabarlas ni enviarlas. Al conectar OBS, sus fuentes de navegador reciben los movimientos dibujados. La demo normal apaga los dispositivos al cambiar de pestaña. Con OBS conectado siguen activos hasta pausar, desconectar o cerrar la página.</p></details>

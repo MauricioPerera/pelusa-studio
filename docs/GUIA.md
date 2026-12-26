@@ -1,5 +1,25 @@
 # Pelusa Studio
 
+## Probar las expresiones en la web
+
+Abre la [galería de expresiones](https://mauricioperera.github.io/pelusa-studio/#expresiones) y pulsa un gesto. La demo lo dibuja en Pelusa y Miso sin abrir la cámara ni el micrófono. Pulsa sobre uno de los personajes para verlo solo. En **Expresiones**, cambia de gesto en la lista o pulsa **Probar** para repetirlo.
+
+### Calibrar el rostro
+
+1. Activa **Cámara** en la [demo](https://mauricioperera.github.io/pelusa-studio/#demo). Mira al frente con los ojos abiertos. Si has cambiado de posición, pulsa **Centrar**.
+2. En **Expresiones**, elige un gesto y pulsa **Calibrar**. Relaja el rostro, mantén el gesto cuando lo indique la guía y vuelve al reposo. Haz los gestos de la boca en silencio.
+3. Revisa la medición y pulsa **Aplicar** para usar ese recorrido al 100 %. Si te cuesta activar el gesto, aumenta la sensibilidad. Si se activa solo, bájala. El 0 % desactiva ese gesto. La flecha circular recupera su configuración original.
+
+Puedes sonreír, abrir la boca, lanzar un beso, levantar cada ceja, inflar las mejillas, fruncir el ceño, poner la boca triste o sacar la lengua. La lengua es experimental y empieza desactivada. Calíbrala con luz frontal. El color de los labios y las sombras pueden confundir la detección.
+
+Para **guiñar con una ceja**, selecciona **Ceja izquierda** o **Ceja derecha** y marca la casilla del guiño. Levanta solo esa ceja. En **Ajustes** puedes modificar la sensibilidad del giro de cabeza y de cada párpado por separado.
+
+### Adaptar la voz
+
+Activa **Micrófono** y abre **Ajustes** con el botón de los controles deslizantes. Elige tu entrada y pulsa **Calibrar voz**. Guarda silencio cuatro segundos con tu ruido de fondo habitual y habla cinco segundos a volumen normal. La guía usa niveles de sonido. Solo aplica la sugerencia si pulsas **Aplicar**.
+
+Al hablar, el micrófono controla las vocales y la cámara mantiene la expresión. Durante las pausas, prueba a abrir la boca sin decir nada. Los ajustes de cada cámara y micrófono se conservan en esta pestaña hasta que la recargues o cierres. Las mediciones de la demo y las del controlador local de OBS son independientes.
+
 ## OBS desde la web
 
 Usa [el panel web](https://mauricioperera.github.io/pelusa-studio/#obs) en Chrome o Edge con OBS en el mismo equipo. No necesitas descargar Pelusa Studio. La fuente muestra solo al personaje o al dúo, con fondo transparente.
@@ -8,7 +28,7 @@ Usa [el panel web](https://mauricioperera.github.io/pelusa-studio/#obs) en Chrom
 2. Antes de compartir la pantalla, abre **Mostrar información de conexión**. Copia la contraseña del servidor al panel web y comprueba el puerto, normalmente `4455`. Cierra esa ventana de OBS antes del directo.
 3. Pulsa **Conectar a OBS**. Si el navegador pregunta si la página puede acceder a la red local o a este equipo, permite la conexión. El panel solo se conecta a `127.0.0.1`. No guarda la contraseña ni la incluye en las URL.
 4. Selecciona en OBS la escena de programa que quieras usar. Pulsa **Añadir a la escena actual** en la web. La fuente **Pelusa Studio · Web** aparece abajo a la derecha. Puedes arrastrarla y redimensionarla. Si ya existe en la escena, el botón conserva su posición y visibilidad.
-5. Elige el personaje y activa **Micrófono**, **Cámara** o ambos. Mira al frente con los ojos abiertos para centrarte. Prueba también los botones de gestos. Para transmitir tu voz, añade el micrófono al mezclador de OBS.
+5. Elige el personaje y activa **Micrófono**, **Cámara** o ambos. Mira al frente con los ojos abiertos para centrarte. Prueba una sonrisa en **Expresiones**. El visor transparente recibe los gestos de la demo. Para transmitir tu voz, añade el micrófono al mezclador de OBS.
 
 Mantén abierta y conectada una sola pestaña del panel. Puedes cambiar de ventana. Con la conexión activa, los dispositivos continúan funcionando en segundo plano. **Pausa** apaga las entradas y mantiene la conexión. **Desconectar y apagar dispositivos** termina la sesión sin borrar la fuente. Al volver a abrir el panel basta con conectar y activar las entradas.
 

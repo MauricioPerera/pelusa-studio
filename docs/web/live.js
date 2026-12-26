@@ -11,8 +11,8 @@ function problem(error,kind,started){
   return 'No se pudo iniciar '+nameFor(kind)+'. Prueba en Chrome o Edge actualizado.'
 }
 
-async function microphone(audio,stream,signal,threshold,receive,fail){
-  await audio.audioWorklet.addModule(new URL('./voice-worklet.js',import.meta.url))
+export async function microphone(audio,stream,signal,threshold,receive,fail,worklet=new URL('./voice-worklet.js',import.meta.url)){
+  await audio.audioWorklet.addModule(worklet)
   if(signal.aborted)return
   const input=audio.createMediaStreamSource(stream)
   const node=new AudioWorkletNode(audio,'pelusa-demo',{channelCount:1,channelCountMode:'explicit',outputChannelCount:[1]})
@@ -33,7 +33,7 @@ async function microphone(audio,stream,signal,threshold,receive,fail){
   return {adjust}
 }
 
-export function liveInputs(onStart,keepActive,onSample){
+export function liveInputs(onStart,keepActive,onSample,gestures,voiceSettings){
   const box=$('#live'),menu=$('#settings'),options=$('#options')
   const note=$('#live-note span'),center=$('#center'),level=$('#level')
   const sensitivity=$('#sensitivity'),useHands=$('#use-hands')
@@ -93,8 +93,12 @@ export function liveInputs(onStart,keepActive,onSample){
     current?.controller.abort()
     if(input===mic){
       voice=quiet
+      voiceSettings.detach()
       level.style.transform='scaleX(0)'
-    }else view=null
+    }else{
+      view=null
+      gestures.detach()
+    }
     report(input,message)
     sync(input)
   }
@@ -174,10 +178,11 @@ export function liveInputs(onStart,keepActive,onSample){
         session.control=await microphone(audio,stream,signal,threshold,data=>{
           lastAudio=performance.now()
           voice=data
+          voiceSettings.read(data.db,lastAudio)
           onSample()
         },fail)
       }else{
-        const {track}=await import('./camera.js?v=3')
+        const {track}=await import('./camera.js?v=4')
         if(signal.aborted)return
         session.control=await track(stream,signal,useHands.checked,state=>{
           if(signal.aborted)return
@@ -192,8 +197,15 @@ export function liveInputs(onStart,keepActive,onSample){
       }
       clearTimeout(timeout)
       if(signal.aborted)return
-      if(isMic)session.phase='ready'
-      else session.control.hands(useHands.checked)
+      const device=stream.getTracks().find(t=>t.kind===kind).getSettings?.().deviceId||select.value||'default'
+      if(isMic){
+        session.phase='ready'
+        voiceSettings.attach(device,session.control)
+      }
+      else{
+        session.control.hands(useHands.checked)
+        gestures.attach(device,session.control)
+      }
       sync(input)
     }catch(error){fail(error)}
   }
@@ -204,16 +216,16 @@ export function liveInputs(onStart,keepActive,onSample){
       if(input.session)start(input)
     }
   }
-  center.onclick=()=>cam.session?.control?.center()
-  sensitivity.oninput=()=>{
-    $('.sensitivity output').textContent=sensitivity.value+' %'
-    mic.session?.control?.adjust()
+  center.onclick=()=>{
+    gestures.cancel()
+    cam.session?.control?.center()
   }
   useHands.onchange=()=>cam.session?.control?.hands(useHands.checked)
   function showSettings(open){
     options.hidden=!open
     menu.setAttribute('aria-expanded',String(open))
-    if(open)refreshDevices()
+    if(open){gestures.close();refreshDevices()}
+    else voiceSettings.cancel()
   }
   menu.onclick=()=>showSettings(options.hidden)
   box.addEventListener('keydown',e=>{

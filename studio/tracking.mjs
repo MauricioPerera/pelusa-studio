@@ -29,13 +29,15 @@ export function measureFace(result,aspect){
     pitch:Math.atan2(-m[9],m[10]),cx:p[168].x,cy:p[168].y
   }
 }
-function lid(eye,ref,sensitivity){
+function lidSignal(eye,ref){
   const score=unit((eye.score-ref.score)/Math.max(.45,1-ref.score))
   const closed=unit(1-eye.gap/Math.max(.04,ref.gap))
   // Blending the landmark ratio with the classifier reduces spurious winks
-  // while looking down. Snap fully open/shut at either end.
-  const value=(.64*score+.36*closed)*sensitivity
-  const progress=unit((value-.17)/.39)
+  // while looking down. The guide measures this before gain and smoothing.
+  return .64*score+.36*closed
+}
+function lid(signal,sensitivity){
+  const progress=unit((signal*sensitivity-.17)/.39)
   return progress*progress*(3-2*progress)
 }
 export function faceFilter(){
@@ -43,12 +45,14 @@ export function faceFilter(){
   return {
     reset(){base=last=null},
     lost(){last=null},
-    update(f,{head=1,eyes=1,mirror=true}={}){
+    update(f,{head=1,eyes=1,eyeLeft=eyes,eyeRight=eyes,mirror=true,onEyes}={}){
       if(!base){
         if(Math.max(f.left.score,f.right.score)>.45||Math.min(f.left.gap,f.right.gap)<.065)return null
         base=f
       }
-      const left=lid(f.left,base.left,eyes),right=lid(f.right,base.right,eyes)
+      const rawLeft=lidSignal(f.left,base.left),rawRight=lidSignal(f.right,base.right)
+      onEyes?.(rawLeft,rawRight)
+      const left=lid(rawLeft,eyeLeft),right=lid(rawRight,eyeRight)
       const l=(1-left)**2,r=(1-right)**2
       function gaze(axis,factor){
         if(l+r<.12)return last?.[axis]??0

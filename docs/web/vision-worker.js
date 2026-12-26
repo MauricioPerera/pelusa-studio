@@ -1,10 +1,10 @@
 // Classic worker. MediaPipe loads its WASM bootstrap through importScripts.
 // Each worker handles one stream of frames and sends back only pose values.
-let detector,measure,filter,face
+let detector,measure,filter,face,signals,tuning
 async function setup({kind,runtime}){
   face=kind==='face'
   const [{FaceLandmarker,HandLandmarker},tools,{modelFile}]=await Promise.all([
-    import('./vision/vision.js'),import('./tracking.js'),import('./models.js')
+    import('./vision/vision.js'),import('./tracking.js?v=4'),import('./models.js')
   ])
   const modelAssetBuffer=await modelFile(kind)
   const wasmBinaryPath=URL.createObjectURL(runtime)
@@ -16,7 +16,9 @@ async function setup({kind,runtime}){
         ...options,numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true
       })
       measure=tools.measureFace
-      filter=tools.faceFilter()
+      const {faceControl}=await import('./face-control.js')
+      filter=faceControl(tools.faceFilter)
+      signals=(await import('./expression-signal.js')).readExpressionSignals
     }else{
       detector=await HandLandmarker.createFromOptions(files,{
         ...options,numHands:2,minHandDetectionConfidence:.75,
@@ -35,12 +37,15 @@ self.onmessage=async({data})=>{
       self.postMessage({ready:true})
     }else if(data.reset){
       filter.reset()
+    }else if(data.tuning&&face){
+      tuning=data.tuning
+      filter.configure(data.tuning,performance.now())
     }else{
-      const features=measure(detector.detectForVideo(bitmap,now),bitmap.width/bitmap.height)
+      const result=detector.detectForVideo(bitmap,now)
+      const features=measure(result,bitmap.width/bitmap.height)
       if(face){
-        const pose=features?filter.update(features):null
-        if(!features)filter.lost()
-        self.postMessage({pose,detected:!!features,revision})
+        const expressions=features&&tuning?.expressions?signals(result,bitmap,tuning.tongue):null
+        self.postMessage({...filter.update(features,performance.now()),expressions,revision})
       }else{
         filter.update(features,now)
         self.postMessage({hands:filter.read(now),revision})

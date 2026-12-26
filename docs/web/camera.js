@@ -3,20 +3,27 @@ import {modelFile} from './models.js'
 // One in-flight frame per detector. A slow hand inference cannot stall
 // the face or the audio worklet. Never queue up old camera frames.
 function detector(kind,runtime,report,failed){
-  const worker=new Worker(new URL('./vision-worker.js',import.meta.url),{name:'Pelusa '+kind})
-  let pending=false,ready=false,closed=false,revision=0,last=-Infinity
+  const worker=new Worker(new URL('./vision-worker.js?v=4',import.meta.url),{name:'Pelusa '+kind})
+  let pending=false,ready=false,closed=false,revision=0,last=-Infinity,tuning
   let timer=setTimeout(failed,60000)
   worker.onerror=worker.onmessageerror=()=>{if(!closed)failed()}
   worker.onmessage=({data})=>{
     if(closed)return
     clearTimeout(timer)
     if(data.error)return failed()
-    if(data.ready)ready=true
+    if(data.ready){
+      ready=true
+      if(tuning)worker.postMessage({tuning})
+    }
     else pending=false
     if(data.ready||data.revision===revision)report(data)
   }
   worker.postMessage({kind,runtime})
   return {
+    tune(next){
+      tuning=next
+      if(!closed&&ready)worker.postMessage({tuning})
+    },
     reset(){
       if(!ready)return
       revision++
@@ -63,7 +70,7 @@ export async function track(stream,signal,withHands,update,fail){
     video.srcObject=stream
   }
   let face,hand,frame,previous=-1,seen=0,lastHands=0
-  const view={pose:null,hands:[],faceState:'loading',handState:'off'}
+  const view={pose:null,hands:[],faceState:'loading',handState:'off',wink:null,faceFrame:0}
   signal.addEventListener('abort',()=>{
     cancelAnimationFrame(frame)
     face?.close()
@@ -106,6 +113,9 @@ export async function track(stream,signal,withHands,update,fail){
   function center(){
     face.reset()
     view.pose=null
+    view.wink=null
+    view.expressions=null
+    view.alignment=null
     view.faceState='center'
     update(view)
   }
@@ -115,6 +125,10 @@ export async function track(stream,signal,withHands,update,fail){
       hands(withHands)
       return
     }
+    view.alignment=data.alignment
+    view.wink=data.wink
+    view.expressions=data.expressions
+    view.faceFrame++
     if(data.pose){
       seen=performance.now()
       view.pose=data.pose
@@ -127,6 +141,8 @@ export async function track(stream,signal,withHands,update,fail){
   function expire(now){
     if(view.pose&&now-seen>400){
       view.pose=null
+      view.wink=null
+      view.expressions=null
       view.faceState='search'
       update(view)
     }
@@ -164,5 +180,5 @@ export async function track(stream,signal,withHands,update,fail){
   signal.addEventListener('abort',()=>clearInterval(expiry),{once:true})
   if(reader)consume().catch(()=>{if(!signal.aborted)fail()})
   else frame=requestAnimationFrame(tick)
-  return {center,hands}
+  return {center,hands,tune:face.tune}
 }

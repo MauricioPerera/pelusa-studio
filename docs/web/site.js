@@ -1,6 +1,9 @@
-import {liveInputs} from './live.js?v=3'
+import {liveInputs} from './live.js?v=4'
+import {gesturePanel} from './gesture-panel.js?v=4'
+import {voiceGuide} from './voice-guide.js?v=4'
+import {names} from './expression-core.js?v=4'
 import {loadActor} from './actors.js'
-import {encodeActor} from './frames.js'
+import {encodeActor} from './frames.js?v=4'
 import {obsPanel} from './obs-panel.js'
 
 const $=selector=>document.querySelector(selector)
@@ -20,23 +23,34 @@ async function actor(button,engine){
 }
 
 function animate(cast,render){
-  const lengths={talk:2.35,wink:1.12,wave:2.18}
+  const lengths={talk:2.35,wink:1.12,wave:2.18,expression:2.1}
   const vowels=['a','e','','u','a','','o','i','e','','a','o','u','e','','a','i','o','']
   const gaze={x:0,y:0,until:0}
   let mode='duo',active='',elapsed=0,clock=0,last=0,frame=0,showing=true
   let paused=reduced.matches
-  const live=liveInputs(()=>{
+  function clearAction(){
     active=''
     actions.forEach(button=>button.classList.remove('active'))
+    $('#gesture-try').classList.remove('active')
+  }
+  const gestures=gesturePanel(cast,render,()=>{
+    clearAction()
+    active='expression'
+    elapsed=0
+    $('#gesture-try').classList.add('active')
+    wake()
+  },clearAction)
+  const live=liveInputs(()=>{
+    clearAction()
     if(paused)setPaused(false)
-  },()=>obs.connected(),background)
+  },()=>obs.connected(),background,gestures,voiceGuide())
   const obs=obsPanel({select,background,refresh:()=>{draw();wake()},stopDevices:()=>{
     live.stopAll('OBS desconectado. Dispositivos apagados.')
     cast.forEach(actor=>actor.tween.reset())
     draw()
   }})
 
-  function pose(actor,index,{voice,video}){
+  function pose(actor,index,{voice,video,levels}){
     const blue=actor.id==='pelusa',sign=blue?-1:1
     const time=clock+index*1.36
     const looking=!paused&&clock<gaze.until
@@ -70,6 +84,10 @@ function animate(cast,render){
       yaw:actor.x*15
     }
     if(video&&wink)face[blue?'left':'right']=wink
+    if(levels){
+      face.expressions=levels
+      for(const side of ['left','right'])if(levels[side])face[side]=Math.max(face[side]||0,levels[side])
+    }
     if(!actor.seen&&hello)actor.tween.sample(face,0)
     actor.seen=true
     const {pose:state}=actor.tween.sample(face,performance.now())
@@ -78,9 +96,14 @@ function animate(cast,render){
     if(obs.opened())return encodeActor(mouth,lift,state)
   }
   function draw(){
-    const sample=live.read(performance.now())
-    if(obs.opened())obs.push(JSON.stringify([mode,...cast.map((actor,i)=>pose(actor,i,sample))]))
-    else for(const [i,actor] of cast.entries())if(!actor.button.hidden)pose(actor,i,sample)
+    const now=performance.now(),sample=live.read(now)
+    const preview=active==='expression'?clamp(Math.min(elapsed*5,(lengths.expression-elapsed)*4)):0
+    sample.levels=gestures.sample(sample,now,preview)
+    if(obs.opened()){
+      const packet=[mode,...cast.map((actor,i)=>pose(actor,i,sample))]
+      if(sample.levels)packet.push(names.map(k=>Math.round((sample.levels[k]||0)*100)))
+      obs.push(JSON.stringify(packet))
+    }else for(const [i,actor] of cast.entries())if(!actor.button.hidden)pose(actor,i,sample)
   }
   function advance(now){
     if(!last||now-last>=32){
@@ -89,10 +112,7 @@ function animate(cast,render){
       if(!paused)clock+=dt
       if(active){
         elapsed+=dt
-        if(elapsed>=lengths[active]){
-          active=''
-          for(const b of actions)b.classList.remove('active')
-        }
+        if(elapsed>=lengths[active])clearAction()
       }
       draw()
     }
@@ -124,8 +144,8 @@ function animate(cast,render){
     if(next){
       const wasLive=live.active()
       live.stopAll('Dispositivos apagados.')
-      active=''
-      actions.forEach(b=>b.classList.remove('active'))
+      gestures.cancel()
+      clearAction()
       cancelAnimationFrame(frame)
       frame=0
       if(wasLive||obs.connected()){
@@ -164,6 +184,7 @@ function animate(cast,render){
   for(const b of actions){
     b.disabled=false
     b.onclick=()=>{
+      clearAction()
       active=b.dataset.action
       elapsed=0
       feedback.textContent={talk:'Vocales animadas sin sonido',wave:'Saludo con la mano',wink:'Guiño'}[active]
@@ -192,11 +213,12 @@ function animate(cast,render){
   player.classList.add('ready')
   setPaused(paused)
   obs.navigate()
+  gestures.navigate()
 }
 
 async function start(){
   try{
-    const engine=await import('./engine.js')
+    const engine=await import('./engine.js?v=4')
     const cast=await Promise.all(performers.map(el=>actor(el,engine)))
     animate(cast,engine.render)
   }catch(error){
