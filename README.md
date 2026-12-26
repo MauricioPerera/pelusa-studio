@@ -27,6 +27,18 @@ Para añadirla a mano, usa una fuente **Navegador** con la URL `https://mauricio
 
 La [guía](docs/GUIA.md) incluye enlaces para colocar a los personajes por separado y ayuda para resolver problemas de conexión.
 
+## Iniciar Pelusa con OBS en Windows
+
+El [ZIP de Windows x64](https://github.com/MauricioPerera/pelusa-studio/releases/latest/download/Pelusa-Studio-Windows-x64.zip) incluye el panel **Personajes**, el visor transparente y el controlador. Extrae todo y abre **Configurar OBS.html** para copiar las rutas de tu carpeta. Necesitas OBS Studio con navegador y scripts Lua, y Microsoft Edge. Elige las entradas en el panel la primera vez. Al volver a iniciar OBS, el controlador puede retomar el seguimiento con el estudio cerrado.
+
+Para conectar los dispositivos al abrir OBS, sigue la [guía del controlador local y del panel Personajes](obs/README.md). Una vez instalado, abre **Paneles → Personajes** y pulsa una miniatura para cambiar de personaje. Desde [**Voz y cámara**](obs/README.md#voz-y-cámara) puedes elegir las entradas y ajustar la sensibilidad de la boca con el medidor en vivo. Pulsa [**Calibrar**](obs/README.md#calibrar-la-sensibilidad) para medir cuatro segundos de ambiente y cinco de voz. OBS guarda [la sensibilidad y la calibración de cada micrófono](obs/README.md#sensibilidad-por-micrófono) en la colección de escenas y aplica su último ajuste al seleccionarlo.
+
+En [**Calibrar cámara**](obs/README.md#calibrar-la-cámara), mira al frente y pulsa **Centrar cabeza**. Ajusta **Movimiento** y pulsa **Calibrar** junto a [cada ojo](obs/README.md#calibrar-cada-ojo) para medir los guiños por separado. OBS recuerda los tres porcentajes para cada cámara. Al abrir la cámara de nuevo, el seguimiento toma una referencia nueva.
+
+En [**Expresiones**](obs/README.md#expresiones), elige un gesto y pulsa **Calibrar**. La cámara sigue tu sonrisa, labios, cejas y mejillas mientras el micrófono marca las vocales. También puedes asociar una ceja al guiño de ese lado. La detección de la lengua es experimental y empieza desactivada.
+
+Con **Importar ZIP** puedes añadir tu propio personaje o probar con [Nube](examples/Nube.zip). Usa **Ctrl + Mayús + F9** para recorrer la galería y **Ctrl + Mayús + F10** para volver al último personalizado. El seguimiento funciona con Edge sin ventana y se puede detener al ocultar la fuente.
+
 ## Windows x64 sin instalación
 
 1. Descarga **Pelusa-Studio-Windows-x64.zip** desde el enlace de arriba.
@@ -35,7 +47,9 @@ La [guía](docs/GUIA.md) incluye enlaces para colocar a los personajes por separ
 
 La versión portátil incluye Node.js y los modelos de seguimiento. Usa Microsoft Edge o Google Chrome del equipo. Si la ventana no aparece, abre [el panel local](http://127.0.0.1:17843/) en uno de esos navegadores.
 
-Para probarlo sin cámara ni micrófono, ve a **Estudio → Cámara → Gestos y movimiento → Demo**. Mantén pulsada una vocal del teclado para probar la boca.
+Para probarlo sin cámara ni micrófono, ve a **Estudio → Cámara → Expresiones**, elige un gesto y pulsa **Probar**. En **Gestos y movimiento → Demo** verás también las manos y los guiños. Mantén pulsada una vocal del teclado en la pantalla principal para probar la boca.
+
+Al actualizar, conserva la carpeta anterior, cierra el estudio y extrae el ZIP en una carpeta nueva. Copia `app/.pelusa/` si quieres recuperar tus personajes. [Cómo actualizar el controlador de OBS](obs/README.md#actualizar-el-controlador).
 
 ## Ejecutar desde el código fuente
 
@@ -51,8 +65,8 @@ Abre [Pelusa Studio](http://127.0.0.1:17843/) en el navegador. Las bibliotecas n
 
 ## Dale vida al personaje
 
-1. Activa **Micrófono**, concede permiso y elige la entrada. En **Voz** puedes grabar una calibración, ajustar la sensibilidad y repetir el análisis con el mismo audio.
-2. Activa **Cámara** y pulsa **Centrar** mirando al frente con ambos ojos abiertos. El personaje puede girar la cabeza con el torso fijo, seguir tu mirada, guiñar cada ojo y mover ambas manos.
+1. Activa **Micrófono**, elige la entrada y pulsa **Calibrar · 9 s** para medir el ambiente y tu voz. En **Voz** puedes entrenar las cinco vocales y repetir el análisis con el mismo audio.
+2. Activa **Cámara** y pulsa **Centrar** mirando al frente con ambos ojos abiertos. En **Gestos y movimiento** puedes calibrar cada ojo. En **Expresiones** puedes calibrar nueve gestos y usar una ceja para guiñar. La lengua es experimental y comienza desactivada.
 3. En **Personajes**, elige un avatar o importa uno propio. Puedes empezar con [dos imágenes de Miso](docs/Miso-IA.zip) o con [sus piezas separadas](docs/Miso.zip).
 
 ## Transmitir con OBS desde el estudio de escritorio

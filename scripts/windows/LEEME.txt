@@ -1,4 +1,4 @@
-PELUSA STUDIO  |  Windows x64
+PELUSA STUDIO 1.1.0  |  Windows x64
 
 INICIO
 
@@ -8,31 +8,51 @@ INICIO
 3. El estudio se abre en Chrome o Edge. Si no aparece la ventana, abre
    http://127.0.0.1:17843/ en uno de esos navegadores.
 
-Node.js y los modelos de seguimiento vienen incluidos. El análisis del
-micrófono y de la cámara se realiza en tu equipo.
+Node.js, el controlador de OBS y los modelos vienen incluidos. El análisis
+del micrófono y de la cámara se realiza en tu equipo.
 
 PRIMERA PRUEBA
 
-En Estudio, abre Cámara > Gestos y movimiento > Demo. Mantén pulsada
-una vocal (A, E, I, O, U) para mover la boca sin usar el micrófono.
+En Estudio, abre Cámara > Expresiones. Elige una de las nueve expresiones
+y pulsa Probar. En Gestos y movimiento > Demo verás los guiños y las manos.
+Desde la vista principal mantén pulsada una vocal para mover la boca.
 
 Para usar tus dispositivos, enciende Micrófono y Cámara, concede permiso
-y elige las entradas. Mira al frente con los ojos abiertos y pulsa Centrar.
-En Voz puedes calibrar el micrófono con una grabación de 12 segundos.
+y elige las entradas. Pulsa Calibrar · 9 s para medir el fondo y la voz.
+En Voz puedes entrenar las cinco vocales con una guía de 12 segundos.
+Mira al frente y pulsa Centrar con ambos ojos abiertos. Calibra cada ojo
+en Gestos y movimiento. En Expresiones puedes ajustar cada gesto y usar
+una ceja para guiñar. La lengua es experimental y empieza desactivada.
 
 OBS (OPCIONAL)
 
-Mantén abierto el panel. Añade una fuente Navegador de 1080 x 1080 con
-http://127.0.0.1:17843/obs.html y colócala sobre la captura de pantalla.
-Para que se oiga tu voz, añade el micrófono al mezclador de OBS.
+Elige una forma de trabajar para evitar que dos aplicaciones usen la cámara.
+
+Panel integrado. Abre Configurar OBS.html desde esta carpeta. La guía
+te permite copiar las rutas para añadir la fuente, el script y el panel
+Personajes. Necesitas OBS para Windows x64 con navegador y Lua y Edge.
+Elige tus dispositivos en Personajes > Voz y cámara. En adelante puedes
+abrir solo OBS. Para probar un tercer personaje, importa app\examples\Nube.zip.
+
+Salida desde el estudio. Deja Pelusa Studio abierto y usa una fuente
+Navegador de 1080 x 1080 con http://127.0.0.1:17843/obs.html.
+
+En ambos modos, añade el micrófono al mezclador para que se oiga tu voz.
 
 DATOS Y AYUDA
 
-Los personajes importados se guardan en app/.pelusa. Los perfiles y
-las preferencias se guardan en el navegador. Exporta tus personajes y
-perfiles antes de cambiar de equipo o reemplazar la carpeta.
+Si actualizas, cierra el estudio anterior y OBS. Extrae esta versión en una
+carpeta nueva. Conserva la anterior. Si el servidor anterior sigue en uso,
+cierra las vistas previas y espera diez minutos o reinicia el equipo.
+
+Para traer los personajes del estudio copia la carpeta app\.pelusa de la
+versión anterior a app\ o importa los ZIP. Usa el mismo navegador y puerto
+para conservar perfiles y preferencias. El panel integrado de OBS usa
+app\obs\library y guarda sus ajustes en la colección de escenas. Consulta
+la guía de OBS antes de cambiar un controlador ya configurado.
 
 Guía de uso                 app/docs/GUIA.md
+Panel Personajes            app/obs/README.md
 Crear un personaje con IA   app/docs/CREAR-PERSONAJE.md
 Licencias de terceros       app/vendor/AVISOS.md
 Proyecto y actualizaciones  https://github.com/MauricioPerera/pelusa-studio

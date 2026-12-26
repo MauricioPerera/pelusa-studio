@@ -65,14 +65,20 @@ export function verifyImages(files,manifest={}){
 // Keep the first nine values compatible with the original controller. No
 // camera frames, raw landmarks or personal calibration data go to OBS.
 export const GESTURES=['palma','puño','victoria','pulgar','índice']
+// Append a fixed vector to tracked poses. Keep 9- and 24-field clients valid.
+export const EXPRESSION_KEYS=['smile','jaw','pucker','browdown','browleft','browright','puff','sad','tongue']
 const handRanges=[[0,1],[0,1],[0,1],[-80,80],[.7,1.3],[0,GESTURES.length-1]]
 const ranges=[[0,5],[1,1.1],[0,1],[-1,1],[-1,1],[0,1],[-20,20],[-30,30],[-24,24],
   [0,1],[0,1],[0,1],...handRanges,...handRanges]
 const discrete=new Set([0,2,11,12,17,18,23])
 export function isPose(packet){
-  if(!Array.isArray(packet)||![9,ranges.length].includes(packet.length))return false
+  if(!Array.isArray(packet)||![9,ranges.length,ranges.length+EXPRESSION_KEYS.length].includes(packet.length))return false
   for(let i=0;i<packet.length;i++){
     const v=packet[i]
+    if(i>=ranges.length){
+      if(!Number.isInteger(v)||v<0||v>100)return false
+      continue
+    }
     if(!Number.isFinite(v)||v<ranges[i][0]||v>ranges[i][1]||(discrete.has(i)&&!Number.isInteger(v)))return false
   }
   return true
@@ -85,6 +91,7 @@ export function encodePose(key,scale,f){
       const h=f.hands?.[i]
       packet.push(...(h?[1,h.x,h.y,h.angle,h.scale,h.gesture]:[0,0,0,0,1,0]))
     }
+    if(f.expressions)packet.push(...EXPRESSION_KEYS.map(k=>Math.round(100*clamp(f.expressions[k]||0,0,1))))
   }
   return packet.map(n=>Math.round(n*10000)/10000)
 }
@@ -94,5 +101,8 @@ export function decodePose(packet){
   const hands=[12,18].map(i=>packet[i]?{
     x:packet[i+1],y:packet[i+2],angle:packet[i+3],scale:packet[i+4],gesture:packet[i+5]
   }:null)
-  return [mouth?MOUTHS[mouth]:'',active?{x,y,blink,roll,yaw,pitch,left,right,visible:!!visible,hands}:null,scale]
+  const face=active?{x,y,blink,roll,yaw,pitch,left,right,visible:!!visible,hands}:null
+  if(face&&packet.length>ranges.length)
+    face.expressions=Object.fromEntries(EXPRESSION_KEYS.map((key,i)=>[key,packet[ranges.length+i]/100]))
+  return [mouth?MOUTHS[mouth]:'',face,scale]
 }

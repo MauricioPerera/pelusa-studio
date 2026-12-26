@@ -13,6 +13,7 @@ const fallbackProfile=existsSync(join(root,'profile.js'))?null:
   'const profile = '+JSON.stringify((await import('../scripts/defaults.mjs')).generic())+'\n'
 const idPattern=/^[0-9a-f-]{36}$/
 const fixed=new Set(('index.html obs.html vision-local.js profile.js puppet-closed.png blink.png neutral.png a.png e.png i.png o.png u.png '+
+  'obs/winks.js docs/web/face-control.js docs/web/expression-signal.js docs/web/expression-core.js docs/web/voice-guide.js examples/Nube.zip '+
   'docs/CREAR-PERSONAJE.md docs/Miso.zip docs/Miso-IA.zip docs/GUIA.md vendor/jszip.min.js vendor/icons.svg vendor/hand_landmarker.task studio/style.css studio/stars.svg studio/brand.svg studio/manos.png').split(' '))
 for(const name of readdirSync(join(root,'studio'))){
   if(/^[a-z-]+\.mjs$/.test(name) && name!=='server.mjs')fixed.add('studio/'+name)
@@ -129,7 +130,7 @@ export function serve(port=17843,store=join(root,'.pelusa')){
     if(req.method!=='GET')return end(405)
     if(route==='/profile.js'&&fallbackProfile)return end(200,fallbackProfile,'text/javascript')
     if(route==='/ready')return end(200,'pelusa-obs')
-    if(route==='/api/version')return end(200,'pelusa-studio-2')
+    if(route==='/api/version')return end(200,'pelusa-studio-3')
     if(route==='/api/library')return json(catalog())
     if(route==='/api/status')return json(publish())
     if(route==='/events'){

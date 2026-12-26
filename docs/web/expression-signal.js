@@ -41,12 +41,13 @@ export function tongueContrast(pixels){
 
 function tongue(bitmap,p){
   if(!bitmap||!p?.[291]||!p[17]||!p[61]||typeof OffscreenCanvas==='undefined')return 0
-  const dx=(p[291].x-p[61].x)*bitmap.width,dy=(p[291].y-p[61].y)*bitmap.height
+  const width=bitmap.videoWidth||bitmap.width,height=bitmap.videoHeight||bitmap.height
+  const dx=(p[291].x-p[61].x)*width,dy=(p[291].y-p[61].y)*height
   const size=Math.hypot(dx,dy)
   if(!(size>=19))return 0
   try{
     patch??=new OffscreenCanvas(40,26).getContext('2d',{willReadFrequently:true})
-    const x=p[17].x*bitmap.width,y=p[17].y*bitmap.height
+    const x=p[17].x*width,y=p[17].y*height
     patch.setTransform(1,0,0,1,0,0)
     patch.clearRect(0,0,40,26)
     patch.translate(20,3)

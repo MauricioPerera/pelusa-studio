@@ -27,7 +27,11 @@ run(async({page:p,context,open,shot,address})=>{
         ctx.drawImage(photos.portrait,0,0,362,435)
         ctx.drawImage(photos.victory,363,115,275,298)
       }else if(mode==='portrait'){
-        ctx.drawImage(photos.portrait,80,0,480,480)
+        // The reference portrait also contains a hand on the folded arms.
+        // Frame the head and shoulders for the negative hand-detection test.
+        const img=photos.portrait
+        const size=Math.min(img.width,img.height*.55)
+        ctx.drawImage(img,(img.width-size)/2,0,size,size,80,0,480,480)
       }else if(photos[mode]){
         const img=photos[mode],factor=Math.min(640/img.width,480/img.height)
         ctx.drawImage(img,(640-img.width*factor)/2,(480-img.height*factor)/2,img.width*factor,img.height*factor)
@@ -66,7 +70,7 @@ run(async({page:p,context,open,shot,address})=>{
   }
   if(images.portrait){
     await change('portrait')
-    await wait('rostro sin manos',s=>s?.[11]&&!s[12]&&!s[18])
+    await wait('rostro sin manos',s=>s?.[11]&&!s[12]&&!s[18]&&s.length===33)
     await p.waitForTimeout(900)
     assert.ok(!events.some(d=>d[12]||d[18]),'falso positivo en postura sin manos')
     await p.click('#center')

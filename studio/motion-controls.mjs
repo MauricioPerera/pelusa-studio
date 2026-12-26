@@ -1,7 +1,7 @@
-import {$,all,fillRange,icon,store} from './ui.mjs'
+import {$,all,icon} from './ui.mjs'
 import {GESTURES,clamp} from './format.mjs'
+import {faceTools} from './face-tools.mjs'
 
-const defaults={head:1,eyes:1,hands:true,mirror:true}
 export function demoPose(name,t){
   const wink=Math.max(0,Math.min(1,t*7,(.68-t)*6))
   if(name!=='show')return t>=.75?null:{x:0,y:0,roll:name==='left'?-4*wink:4*wink,[name]:wink}
@@ -22,35 +22,14 @@ export function demoPose(name,t){
     left:eye(.63),right:eye(1.76),hands:[left,right]
   }
 }
-export function motionControls(change,play){
+export function motionControls(change,play,device){
   const panel=$('#motionDialog'),preview=$('#motionMirror'),screen=$('#actor')
   const ctx=preview.getContext('2d'),description=$('#motionLabel'),state=$('#motionState')
-  const head=$('#headAmount'),eyes=$('#eyeAmount'),hands=$('#handsEnabled'),mirror=$('#mirrorEnabled')
   const handStatus=$('#handStatus'),center=$('#center'),recenter=$('#recenter')
-  const saved=store.get('movement',defaults)
-  const options={head:Number.isFinite(saved.head)?clamp(saved.head,0,1.6):1,
-    eyes:Number.isFinite(saved.eyes)?clamp(saved.eyes,.6,1.5):1,hands:saved.hands!==false,mirror:saved.mirror!==false}
   let playing='',demoLabel='',timer,raf,signal='Cámara apagada',tip='Vista previa',lastRefresh=0
-  function update(save=false){
-    head.value=Math.round(options.head*100)
-    eyes.value=Math.round(options.eyes*100)
-    $('#headValue').textContent=head.value+' %'
-    $('#eyeValue').textContent=eyes.value+' %'
-    hands.setAttribute('aria-checked',options.hands)
-    mirror.setAttribute('aria-checked',options.mirror)
-    fillRange(head);fillRange(eyes)
-    if(save){
-      store.set('movement',options)
-      change()
-    }
-  }
-  head.oninput=()=>{options.head=head.valueAsNumber/100;update(true)}
-  eyes.oninput=()=>{options.eyes=eyes.valueAsNumber/100;update(true)}
-  hands.onclick=()=>{options.hands=!options.hands;update(true)}
-  mirror.onclick=()=>{options.mirror=!options.mirror;update(true)}
-  $('#motionReset').onclick=()=>{Object.assign(options,defaults);update(true)}
+  const tools=faceTools(device,change,end,tryExpression)
+  const {options}=tools
   recenter.onclick=()=>center.click()
-  update()
   function report(face,slots,model){
     const active=$('#camera').getAttribute('aria-checked')==='true'
     const found=slots.filter(Boolean),n=found.length
@@ -82,9 +61,29 @@ export function motionControls(change,play){
   function end(){
     clearInterval(timer)
     playing=''
+    $('#expressionTry').setAttribute('aria-pressed','false')
     play(null)
     for(const btn of all('[data-motion]'))btn.setAttribute('aria-pressed','false')
     $('[data-motion=show]').innerHTML=icon('Play')+'Demo'
+  }
+  function tryExpression(name,assist,mirror,label){
+    end()
+    playing=name
+    demoLabel=label
+    $('#expressionTry').setAttribute('aria-pressed','true')
+    const at=performance.now()
+    const side=(name==='browleft')===mirror?'left':'right'
+    const key=name.startsWith('brow')&&name!=='browdown'?'brow'+side:name
+    const step=()=>{
+      const t=performance.now()-at
+      if(t>=1800)return end()
+      const gain=clamp(Math.min(t/160,(1800-t)/240),0,1)
+      const pose={expressions:{[key]:gain}}
+      if(assist)pose[side]=gain
+      play(pose)
+    }
+    timer=setInterval(step,32)
+    step()
   }
   for(const btn of all('[data-motion]')){
     btn.onclick=()=>{
@@ -110,10 +109,13 @@ export function motionControls(change,play){
       step()
     }
   }
-  $('#motionOpen').onclick=()=>{
+  function open(tab){
+    tools.selectTab(tab)
     panel.showModal()
     raf=requestAnimationFrame(draw)
   }
+  $('#motionOpen').onclick=()=>open('movement')
+  $('#expressionsOpen').onclick=()=>open('expression')
   panel.onclose=()=>{cancelAnimationFrame(raf);end()}
-  return {options,report}
+  return {...tools,report}
 }

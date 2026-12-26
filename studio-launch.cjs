@@ -8,7 +8,7 @@ const url='http://127.0.0.1:'+port+'/'
 async function running(){
   try{
     const res=await fetch(url+'api/version',{signal:AbortSignal.timeout(900)})
-    if(res.ok && (await res.text())==='pelusa-studio-2')return true
+    if(res.ok && (await res.text())==='pelusa-studio-3')return true
     throw Error('El puerto '+port+' esta ocupado. Cierra la version anterior de Pelusa.')
   }catch(e){
     if(e.cause?.code==='ECONNREFUSED')return false

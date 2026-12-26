@@ -12,8 +12,19 @@ const crypto=require('node:crypto')
   const root=fs.mkdtempSync(path.resolve('build','Pelusa portátil '))
   const cwd=path.join(root,'app')
   const files=Object.keys(zip.files)
-  assert.deepEqual(files.filter(file=>!file.startsWith('app/')).sort(),['LEEME.txt','LICENSE','Pelusa Studio.cmd'])
+  assert.deepEqual(files.filter(file=>!file.startsWith('app/')).sort(),['Configurar OBS.html','LEEME.txt','LICENSE','Pelusa Studio.cmd'])
   assert.ok(files.every(file=>!file.split('/').some(part=>part.startsWith('.'))&&!file.includes('\\')&&!/\.(mp4|wav|csv|jpg)$/i.test(file)))
+  assert.ok(files.every(file=>!/(?:^|\/)(?:library\/|panel-state\.|panel-session\.|backup-v1|build\/|\.pelusa|.*\.voz\.json)/i.test(file)))
+  const {controllerFiles}=require('../obs/stage.cjs')
+  const controller=controllerFiles()
+  for(const [name,bytes] of controller){
+    const archived=zip.file('app/obs/'+name)
+    assert(archived,'Falta '+name)
+    assert.deepEqual(await archived.async('nodebuffer'),bytes,name)
+  }
+  assert.equal(files.filter(f=>f.startsWith('app/obs/')).length,controller.size+1)
+  assert(!controller.get('pelusa.lua').toString().includes('dofile('))
+  assert.deepEqual(await zip.file('app/examples/Nube.zip').async('nodebuffer'),fs.readFileSync('examples/Nube.zip'))
   assert.deepEqual(files.filter(file=>/\.(exe|cmd|bat|ps1)$/i.test(file)).sort(),['Pelusa Studio.cmd','app/runtime/node.exe'])
   const {generic}=await import('../scripts/defaults.mjs')
   assert.equal(await zip.file('app/profile.js').async('text'),'const profile = '+JSON.stringify(generic())+'\n')
@@ -45,14 +56,16 @@ const crypto=require('node:crypto')
     console.log('✓ Pelusa Studio.cmd inicia y reutiliza el servidor sin Node.js en el PATH')
     const origin='http://127.0.0.1:17865'
     const ping=async path=>fetch(origin+path)
-    assert.equal(await (await ping('/api/version')).text(),'pelusa-studio-2')
-    for(const url of ['/../profile.js.bak','/Pelusa.mp4','/.pelusa/active.txt','/studio/server.mjs','/backup-v1/index.html','/runtime/node.exe']){
+    assert.equal(await (await ping('/api/version')).text(),'pelusa-studio-3')
+    for(const url of ['/../profile.js.bak','/Pelusa.mp4','/.pelusa/active.txt','/studio/server.mjs','/backup-v1/index.html','/runtime/node.exe',
+       '/obs/panel-session.js','/obs/panel-state.json','/obs/panel.cjs','/obs/pelusa.lua','/obs/library/active.json']){
       assert.equal((await ping(url)).status,404)
     }
     assert.equal((await fetch(origin+'/api/active',{method:'POST',body:'{"id":"miso"}'})).status,403)
     const options={method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify([12,1,0,0,0,0,0,0,0])}
     assert.equal((await fetch(origin+'/pose',options)).status,400)
-    browser=await chromium.launch({channel:process.env.PELUSA_BROWSER||'chrome',args:['--mute-audio','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
+    browser=await chromium.launch({channel:process.env.PELUSA_BROWSER||'chrome',args:['--mute-audio','--use-fake-device-for-media-stream=device-count=2',
+      '--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+path.resolve('build/pa.wav')]})
     const ctx=await browser.newContext({viewport:{width:1440,height:900}})
     const errors=[]
     const hosts=new Set()
@@ -91,6 +104,19 @@ const crypto=require('node:crypto')
     assert.deepEqual([...hosts],[origin])
     assert.deepEqual(errors,[])
     console.log('✓ Paquete aislado · plantilla, cámara, audio, manos, demo, URL transparente y funcionamiento sin peticiones externas')
+    await ctx.close()
+    await require('./portable-obs.cjs')({browser,root,cwd,env,exe})
+    for(const test of ['studio-gestures','studio-voice']){
+      const context=await browser.newContext({viewport:{width:1366,height:820}})
+      const page=await context.newPage()
+      page.on('pageerror',e=>errors.push(e.message))
+      page.on('request',r=>{if(/^https?:/.test(r.url()))hosts.add(new URL(r.url()).origin)})
+      const open=async()=>{await page.goto(origin+'/');await page.waitForSelector('#library .person[aria-pressed=true]',{state:'attached'})}
+      await require('./'+test+'.cjs')({page,open,context,address:origin,dir:root,packaged:true})
+      await context.close()
+    }
+    assert.deepEqual([...hosts],[origin])
+    assert.deepEqual(errors,[])
   }finally{
     await browser?.close()
     process.kill(pid)

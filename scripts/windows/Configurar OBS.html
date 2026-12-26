@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Configurar OBS · Pelusa Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101016;color:#f7f6fc;font:16px/1.5 "Segoe UI",sans-serif;color-scheme:dark}
+main{width:min(790px,92%);margin:36px auto 64px}
+header{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}
+header img{width:40px}header span{color:#b9a5ff}
+section{display:flex;align-items:center;gap:12px}
+section img{width:clamp(100px,23%,160px)}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;line-height:1.12;margin:26px 0 12px}
+p{color:#c8c6db;margin:6px 0 14px}
+strong{color:white}
+h2{font-size:19px;margin:0 0 8px}
+ol{list-style:none;padding:0;counter-reset:num}
+li{position:relative;counter-increment:num;background:#1b1b24;border:1px solid #32323e;border-radius:18px;padding:20px 22px 20px 68px;margin:14px 0}
+li:before{content:counter(num);position:absolute;left:17px;top:17px;width:34px;height:34px;line-height:34px;text-align:center;background:#3a3056;border-radius:50%;color:#d2c2ff;font-weight:700}
+li>:last-child{margin-bottom:0}
+.row{display:flex;gap:8px;margin:9px 0}
+input{width:100%;min-width:0;padding:10px 12px;border:1px solid #3e3b51;background:#12121c;color:#f7f6fc;border-radius:9px;font:14px Consolas,monospace}
+button{background:#7cf5cf;color:#082620;font:600 14px "Segoe UI",sans-serif;padding:10px 16px;cursor:pointer;border:0;border-radius:9px}
+button:hover{background:#a1ffe3}
+aside,#note{padding:16px 20px;background:#282338;border-radius:14px;color:#dcd1ff}
+#note{margin-top:12px}
+small{display:block;color:#ada9c5;margin:18px 0}
+@media(max-width:530px){section img{display:none}li{padding:16px}li:before{left:12px;top:14px}h2{padding-left:38px}}
+</style>
+</head>
+<body>
+<main>
+<header><img src="app/studio/brand.svg" alt=""><div>Pelusa <span>Studio</span></div></header>
+<section><div><h1>Tu personaje en OBS</h1>
+<p>Configura el panel <strong>Personajes</strong> una vez. Después podrás abrir OBS y usar tu cámara y tu voz con el navegador cerrado.</p></div>
+<img src="app/obs/web/pelusa-preview.webp" alt="Pelusa"></section>
+<aside>Extrae el ZIP completo en una carpeta permanente con permiso de escritura. Necesitas OBS Studio para Windows x64 con navegador y scripts Lua, y Microsoft Edge. Cierra las otras demos para liberar la cámara.</aside>
+<p id="note" hidden role="alert">Abre este archivo desde la carpeta extraída en una unidad local de Windows para copiar las rutas.</p>
+<ol>
+<li><h2>Prepara la fuente transparente</h2>
+<p>En tu escena añade una fuente <strong>Navegador</strong>. Para el nombre, copia el primer campo. Marca <strong>Archivo local</strong>, pulsa <strong>Examinar</strong> y pega la segunda ruta en el campo del nombre de archivo. Usa <strong>1080 × 1080</strong>.</p>
+<div class="row"><input readonly id="source" aria-label="Nombre de la fuente" value="Pelusa · Web"><button>Copiar</button></div>
+<div class="row"><input readonly id="viewer" aria-label="Ruta del visor local"><button>Copiar</button></div>
+<p>Coloca la fuente sobre tu captura de pantalla y ajusta el tamaño. Si ya existe una fuente con ese nombre, edítala para conservar su posición.</p></li>
+<li><h2>Activa el inicio con OBS</h2>
+<p>En <strong>Herramientas → Scripts</strong>, pulsa <strong>+</strong> y pega esta ruta. Abre el archivo y marca <strong>Iniciar con OBS</strong>. Deja activado <strong>Solo mientras se muestre la fuente</strong> para liberar los dispositivos cuando la ocultes.</p>
+<div class="row"><input readonly id="script" aria-label="Ruta del script Lua"><button>Copiar</button></div>
+<p>Si ya usas el controlador de esta carpeta, conserva el script actual. Evita cargarlo dos veces.</p></li>
+<li><h2>Añade el panel Personajes</h2>
+<p>En <strong>Paneles → Paneles de navegador personalizados</strong>, escribe <strong>Personajes</strong> y pega esta dirección en <strong>URL</strong>. Pulsa <strong>Aplicar</strong> y después <strong>Cerrar</strong>.</p>
+<div class="row"><input readonly id="panel" aria-label="URL del panel de OBS"><button>Copiar</button></div>
+<p>Puedes acoplar el panel junto al mezclador. Si lo cierras, recupéralo desde <strong>Paneles → Personajes</strong>.</p></li>
+<li><h2>Prueba tu personaje</h2>
+<p>Con la fuente visible, pulsa una miniatura. En <strong>Voz y cámara</strong>, elige las entradas que quieras activar y calíbralas. Abre <strong>Expresiones</strong> para probar la sonrisa o activar el guiño con una ceja.</p>
+<p>También puedes importar <strong>app\examples\Nube.zip</strong>. Para que los demás te oigan, añade el micrófono al mezclador de OBS.</p></li>
+</ol>
+<aside>Ya puedes cerrar esta guía. El seguimiento funciona con OBS sin dejar abierto Pelusa Studio ni guardar una contraseña. Si mueves la carpeta, vuelve a abrir esta guía y actualiza las rutas.</aside>
+<small>Pelusa Studio 1.1.0 · Consulta app\obs\README.md para ver los atajos y las opciones de calibración.</small>
+</main>
+<script>
+const local=location.protocol==='file:'&&/^\/[a-z]:\//i.test(location.pathname)
+if(local){
+  const file=name=>new URL('./app/obs/'+name,location.href)
+  const path=name=>decodeURIComponent(file(name).pathname.slice(1)).replaceAll('/','\\')
+  document.getElementById('viewer').value=path('local.html')
+  document.getElementById('script').value=path('pelusa.lua')
+  document.getElementById('panel').value=file('panel.html').href
+}else document.getElementById('note').hidden=false
+for(const button of document.querySelectorAll('button')){
+  const input=button.previousElementSibling
+  input.onclick=()=>input.select()
+  button.disabled=!input.value
+  button.onclick=async()=>{
+    try{await navigator.clipboard.writeText(input.value);button.textContent='Copiado'}
+    catch{input.focus();input.select();button.textContent='Ctrl + C'}
+    setTimeout(()=>button.textContent='Copiar',1800)
+  }
+}
+</script>
+</body>
+</html>

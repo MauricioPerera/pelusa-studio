@@ -4,6 +4,7 @@ import {STEP,HOP,RATE,MAX_SECONDS,GUIDE,SEGMENT,DURATION,createDetector,createEx
 import {deviceMessage} from './devices.mjs'
 import {audioEngine} from './audio.mjs'
 import {setupProfiles} from './profiles.mjs'
+import {quickCalibration} from './quick-calibration.mjs'
 import {render} from './rig.mjs'
 
 const pad=n=>n.toFixed(1).replace('.',',')
@@ -18,6 +19,7 @@ export function setupVoice(devices,actor,send){
   const levels=all('.level'),labels=all('.db'),steps=all('.steps span')
   const audio=audioEngine(devices,{mic:micState,lost,frame,position:tick,playing:playState,end:()=>seek(0)})
   const profiles=setupProfiles(devices,updateProfile)
+  const quick=quickCalibration(profiles)
   function updateProfile(p){
     profileNow=p
     detect=createDetector(p)
@@ -59,6 +61,7 @@ export function setupVoice(devices,actor,send){
   }
   function lock(){
     const busy=reading||starting||!!recording
+    quick.available(audio.active&&!busy&&!audio.busy,micName)
     devices.disable('audio',busy||audio.busy)
     for(const id of buttons)$(id).disabled=busy||audio.busy
     $('#mic').disabled=$('#toggleVoice').disabled=busy||audio.busy
@@ -96,6 +99,7 @@ export function setupVoice(devices,actor,send){
   })
   function frame(pcm,features){
     const v=detect(features)
+    quick.sample(v.db)
     quiet=v.key?0:quiet+STEP
     if((++ticks)%3===0){
       meter(v)

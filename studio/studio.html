@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111117">
-<title>Pelusa Studio · VTuber</title>
+<title>Pelusa Studio 1.1.0 · VTuber</title>
 <link rel="icon" href="/studio/brand.svg">
 <link rel="stylesheet" href="/studio/style.css">
 </head>
@@ -61,7 +61,7 @@
           <button class="icon" data-refresh="audio" title="Actualizar micrófonos" aria-label="Actualizar micrófonos"><i data-i="RefreshCw"></i></button>
         </div>
         <div class="row meterLine"><div class="meter"><div class="level"></div><div class="gate"></div></div><output class="db">−∞ dB</output></div>
-        <div class="row between"><label for="sensitivity">Sensibilidad</label><output id="sensitivityValue"></output></div>
+        <div class="row between"><label for="sensitivity">Sensibilidad</label><button class="tiny flat" id="quickOpen" aria-haspopup="dialog" disabled>Calibrar · 9 s</button><output id="sensitivityValue"></output></div>
         <input type="range" id="sensitivity" min="8" max="76" step="1" value="43" aria-label="Sensibilidad de voz">
         <p id="micStatus" class="status" role="status">Enciéndelo para ver las entradas disponibles.</p>
         <a class="wide accentSoft" href="#voz"><i data-i="AudioLines"></i>Calibrar mi voz<i data-i="ChevronRight"></i></a>
@@ -82,6 +82,7 @@
           <span class="handSignal"><i data-i="Hand"></i><span id="handStatus">Manos en espera</span></span>
           <button class="tiny" id="motionOpen" aria-haspopup="dialog"><i data-i="SlidersHorizontal"></i>Gestos y movimiento</button>
         </div>
+        <button id="expressionsOpen" class="wide accentSoft" aria-haspopup="dialog"><i data-i="Drama"></i>Expresiones<i data-i="ChevronRight"></i></button>
       </article>
       <article class="panel card obsCard">
         <div class="row between title">
@@ -109,6 +110,7 @@
         <div class="row between wrap">
           <a href="/docs/Miso-IA.zip" class="tiny textlink" download><i data-i="Images"></i>Miso · 2 PNG</a>
           <a href="/docs/Miso.zip" class="tiny textlink" download><i data-i="PackageOpen"></i>Miso · 11 capas</a>
+          <a href="/examples/Nube.zip" class="tiny textlink" download><i data-i="Download"></i>Nube · 12 capas</a>
         </div>
       </div>
     </section>
@@ -195,8 +197,24 @@
       </div>
     </div>
   </section>
-  <footer><span><i data-i="LockKeyhole"></i>Procesamiento local</span><span id="footerProfile">Perfil de voz</span></footer>
+  <footer><span><i data-i="LockKeyhole"></i>Local · v1.1.0</span><span id="footerProfile">Perfil de voz</span></footer>
 </main>
+<dialog id="quickDialog" aria-labelledby="quickTitle">
+  <form method="dialog"><h2 id="quickTitle">Calibrar sensibilidad</h2><button class="icon flat" aria-label="Cerrar"><i data-i="X"></i></button></form>
+  <p id="quickDevice" class="status"></p>
+  <div class="cue">
+    <strong id="quickPrompt" role="status"></strong>
+    <p id="quickHint"></p>
+    <progress id="quickBar" value="0" max="100" aria-label="Progreso de la medición"></progress>
+  </div>
+  <p class="status">Solo se miden niveles. Se conservan tus vocales y el ajuste de los demás micrófonos.</p>
+  <div class="row wrap between">
+    <button id="quickCancel" class="ghost">Cancelar</button>
+    <button id="quickRestore" hidden>Recuperar</button>
+    <button id="quickStart" class="primary">Empezar</button>
+    <button id="quickApply" class="primary" hidden>Aplicar</button>
+  </div>
+</dialog>
 <dialog id="motionDialog" aria-labelledby="motionTitle">
   <form method="dialog"><h2 id="motionTitle">Gestos y movimiento</h2><button class="icon flat" aria-label="Cerrar"><i data-i="X"></i></button></form>
   <div class="motionLayout">
@@ -212,13 +230,19 @@
       </div>
       <p class="status">Estos botones también animan la salida de OBS.</p>
     </div>
-    <div class="trackingOptions">
+    <div class="motionControls">
+      <div class="motionTabs" role="group" aria-label="Ajustes de cámara">
+        <button id="movementTab" aria-controls="movementPanel" aria-pressed="true">Movimiento</button>
+        <button id="expressionTab" aria-controls="expressionPanel" aria-pressed="false">Expresiones</button>
+      </div>
+    <div class="trackingOptions" id="movementPanel">
       <div class="row between"><label for="headAmount">Movimiento de cabeza</label><output id="headValue"></output></div>
       <input type="range" id="headAmount" min="0" max="160" step="5">
       <p class="status">El cuerpo queda fijo. Con 0 % también fijas la cabeza.</p>
-      <div class="row between"><label for="eyeAmount">Sensibilidad del guiño</label><output id="eyeValue"></output></div>
-      <input type="range" id="eyeAmount" min="60" max="150" step="5">
-      <p class="status">Bájala si los ojos se cierran al mirar hacia abajo.</p>
+      <div class="row between eyeRow"><label for="eyeAmount">Ojo izquierdo</label><button class="tiny flat" data-eye="left" disabled>Calibrar</button><output id="eyeValue"></output></div>
+      <input type="range" id="eyeAmount" min="60" max="250" step="5">
+      <div class="row between eyeRow"><label for="eyeRightAmount">Ojo derecho</label><button class="tiny flat" data-eye="right" disabled>Calibrar</button><output id="eyeRightValue"></output></div>
+      <input type="range" id="eyeRightAmount" min="60" max="250" step="5">
       <div class="row between toggleRow">
         <label for="handsEnabled">Seguimiento de manos</label>
         <button class="switch" role="switch" aria-checked="true" id="handsEnabled"><span></span></button>
@@ -232,6 +256,30 @@
         <button class="tiny ghost" id="motionReset"><i data-i="RotateCcw"></i>Restablecer</button>
         <button class="tiny" id="recenter" disabled><i data-i="ScanFace"></i>Centrar</button>
       </div>
+    </div>
+    <div id="expressionPanel" hidden>
+      <label class="select"><select id="expressionChoice" aria-label="Expresión"></select></label>
+      <div class="row between"><span>Señal de cámara</span><output id="expressionValue">—</output></div>
+      <div class="progress"><div id="expressionMeter"></div></div>
+      <p id="expressionHint" class="status"></p>
+      <div class="row between"><label for="expressionGain">Sensibilidad</label><output id="expressionPercent"></output></div>
+      <input type="range" id="expressionGain" min="0" max="200" step="5">
+      <label id="assistedLabel" hidden><input type="checkbox" id="assistedWink"><span></span></label>
+      <div class="row wrap"><button id="expressionTry" class="grow"><i data-i="Play"></i>Probar</button><button id="expressionCalibrate" class="primary grow" disabled>Calibrar</button></div>
+      <button id="expressionReset" class="tiny flat"><i data-i="RotateCcw"></i>Restablecer gesto</button>
+      <p class="status">Al hablar, tu voz marca las vocales. Al callar, la cámara también puede abrir la boca.</p>
+    </div>
+    <div id="faceGuide" hidden>
+      <span id="faceName" class="tag"></span>
+      <h3 id="faceStep" role="status"></h3>
+      <p id="faceTip"></p>
+      <progress id="faceProgress" value="0" max="100" aria-label="Progreso de calibración"></progress>
+      <div class="row wrap">
+        <button id="faceCancel" class="ghost">Cancelar</button>
+        <button id="faceRepeat" hidden>Repetir</button>
+        <button id="faceApply" class="primary grow" hidden>Aplicar</button>
+      </div>
+    </div>
     </div>
   </div>
   <p id="motionState" role="status">Activa la cámara en Estudio para seguir tus gestos.</p>
@@ -282,6 +330,7 @@
 <input type="file" id="pieceFile" hidden accept=".png">
 <script src="/profile.js"></script>
 <script src="/vendor/jszip.min.js"></script>
+<script src="/obs/winks.js"></script>
 <script type="module" src="/studio/app.mjs"></script>
 </body>
 </html>

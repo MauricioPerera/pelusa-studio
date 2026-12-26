@@ -1,10 +1,38 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {faceFilter,measureFace,handFilter,measureHands} from '../studio/tracking.mjs'
-import {encodePose,decodePose,isPose,validateAvatar,filesFor} from '../studio/format.mjs'
+import {encodePose,decodePose,isPose,validateAvatar,filesFor,EXPRESSION_KEYS} from '../studio/format.mjs'
 import {createMixer} from '../studio/mixer.mjs'
 import {movement} from '../studio/movement.mjs'
 import {readFileSync} from 'node:fs'
+import {names} from '../docs/web/expression-core.js'
+import dock from '../obs/expressions.js'
+
+test('Conserva las nueve expresiones con audio independiente y valida el rango de cada gesto',()=>{
+  assert.deepEqual(EXPRESSION_KEYS,names)
+  assert.deepEqual(EXPRESSION_KEYS,dock.names)
+  const expressions=Object.fromEntries(names.map((name,i)=>[name,(i+1)/10]))
+  const data=encodePose('',1,{expressions,left:.4,right:0})
+  assert.equal(data.length,33)
+  assert(isPose(data))
+  const m=createMixer()
+  m.receive({id:'a'.repeat(36),data,audio:false},0)
+  m.receive({id:'b'.repeat(36),data:encodePose('o',1.02,null),audio:true},20)
+  const [key,face,scale]=decodePose(m.view(30).state)
+  assert.equal(key,'o')
+  assert.equal(scale,1.02)
+  assert.deepEqual(face.expressions,expressions)
+  assert.equal(face.left,.4)
+  assert(isPose(data.slice(0,24)))
+  assert.equal(decodePose(data.slice(0,24))[1].expressions,undefined)
+  for(const value of [undefined,null,'90',-1,100.5,101,Infinity]){
+    const other=[...data]
+    other[24]=value
+    assert.equal(isPose(other),false)
+    assert.deepEqual(decodePose(other),['',null,1])
+  }
+  assert(!isPose(data.slice(0,32)))
+})
 
 function landmarks(left=0,right=0){
   const p=Array.from({length:478},()=>({x:.5,y:.5}))

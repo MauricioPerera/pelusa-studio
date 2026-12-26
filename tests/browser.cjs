@@ -7,13 +7,14 @@ const port=Number(process.env.PELUSA_TEST_PORT||17859)
 const address='http://127.0.0.1:'+port
 const dir=path.resolve('build')
 fs.mkdirSync(dir,{recursive:true})
-module.exports=async function run(test,{audio,video}={}){
+module.exports=async function run(test,{audio,video,devices}={}){
   const {serve}=await import('../studio/server.mjs')
   const storage=fs.mkdtempSync(path.join(dir,'qa-'))
   const server=serve(port,storage)
   let browser
   try{
     const args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--mute-audio']
+    if(devices)args[0]+='=device-count='+devices
     if(audio)args.push('--use-file-for-fake-audio-capture='+path.resolve(audio))
     if(video)args.push('--use-file-for-fake-video-capture='+path.resolve(video))
     browser=await chromium.launch({channel:process.env.PELUSA_BROWSER||'chrome',args})

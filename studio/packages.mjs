@@ -110,9 +110,10 @@ async function splitSheet(bytes){
   assets['parpado-der']=assets['parpado-izq']
   return assets
 }
-export async function importRig(files){
+export async function importRig(files,{requireLayout=false}={}){
   const map=await contents(files)
-  const atlas=map.has('gestos.png')
+  if(requireLayout)check(map.has('avatar.json'),'Falta avatar.json. Alinea y exporta el personaje en Pelusa Studio antes de importarlo en OBS.')
+  const atlas=map.has('gestos.png')&&!(requireLayout&&PARTS.every(k=>map.has(k+'.png')))
   const extras=EXTRAS.filter(k=>map.has(k+'.png'))
   const keys=[...(atlas?['base']:PARTS),...extras]
   const missing=keys.filter(k=>!map.has(k+'.png'))

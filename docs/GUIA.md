@@ -59,20 +59,32 @@ La voz y las imágenes se procesan en el navegador. La página envía a OBS los 
 2. En **Estudio**, enciende el interruptor de **Micrófono** y concede permiso. Elige la entrada por su nombre. Algunos navegadores muestran los nombres solo tras conceder permiso. Habla y busca movimiento en el medidor.
 3. Enciende **Cámara**, selecciona la webcam y mira al frente. Pulsa **Centrar** con ambos ojos abiertos. La cámara controla la cabeza, la mirada, los párpados y las manos. La boca usa el micrófono. Puedes utilizar ambos canales de forma independiente.
 4. Usa **Voz** para adaptar el detector y **Personajes** para cambiar de avatar o importar un ZIP.
-5. Mantén el panel abierto mientras usas OBS. Para probar sin equipo físico, mantén pulsadas las teclas A, E, I, O, U o usa **Probar audio**.
+5. Mantén el panel abierto si usas la salida de este estudio. Si prefieres controlar al personaje directamente desde OBS, sigue la guía **Configurar OBS.html** del ZIP. Para probar sin equipo físico, mantén pulsadas las teclas A, E, I, O, U o usa **Probar audio**.
 
 ## Cabeza, guiños y manos
 
 En **Estudio → Cámara → Gestos y movimiento** ves el personaje y el estado del seguimiento. Pulsa **Guiño izq.**, **Guiño der.** o **Demo** para comprobarlo sin cámara. La prueba también se ve en OBS. Pulsa **Parar** o cierra la ventana para recuperar el control en vivo. La boca sigue disponible para hablar durante la prueba.
 
 1. Mira de frente, sin inclinarte, y pulsa **Centrar**. Después inclina la cabeza a un lado y asiente. El cuello y el torso mantienen su posición. Con **Movimiento de cabeza** eliges la amplitud del movimiento. El 0 % anula los giros de cámara y conserva la mirada y los guiños.
-2. Guiña un ojo con el otro abierto. La mirada se calcula con el ojo abierto. Si al mirar abajo cierras los párpados del avatar, baja **Sensibilidad del guiño**. Si un guiño claro apenas se nota, súbela. Vuelve a centrar si cambias de postura o de cámara.
+2. Pulsa **Calibrar** junto a **Ojo izquierdo** o **Ojo derecho**. Empieza con ambos ojos abiertos, mantén un guiño cuando te lo pida y vuelve a abrirlos. Revisa la propuesta y pulsa **Aplicar**. Si al mirar abajo cierras los párpados del avatar, baja ese porcentaje. Si el guiño apenas se nota, súbelo.
 3. Muestra una o dos manos completas a los lados de la cara. Mueve las muñecas despacio y separa los dedos para saludar. Prueba palma abierta, puño cerrado, V de victoria, pulgar arriba e índice levantado. El personaje sigue posición, inclinación y tamaño aproximado y elige entre esas cinco siluetas. El dibujo no reproduce cada articulación de los dedos.
 4. Si los lados te resultan invertidos, cambia **Modo espejo**. Afecta a cabeza, mirada, guiños y manos. El modo inicial imita un espejo. Las preferencias se guardan en este navegador. **Restablecer** recupera los ajustes iniciales.
 
 Ilumina la cara y las manos de frente. Si faltan gestos, incluye la muñeca, evita que las manos se crucen y comprueba el contador bajo **Cámara**. La primera activación carga dos modelos locales. Para reducir el uso del equipo puedes apagar **Seguimiento de manos** sin apagar la cámara ni el micrófono. Si las manos desaparecen del encuadre, los brazos regresan al reposo. Al perder la cara se detiene el giro y vuelve el parpadeo automático.
 
+## Expresiones del estudio
+
+En **Estudio → Cámara → Expresiones**, elige sonrisa, apertura de boca, beso, ceño, ceja izquierda o derecha, mejillas, boca triste o lengua. Pulsa **Probar** para ver el gesto sin dispositivos. También se muestra en la salida transparente.
+
+Con la cámara encendida y el rostro visible, pulsa **Calibrar**. Relaja la cara, haz el gesto y vuelve al reposo. Haz las expresiones de la boca sin hablar. Pulsa **Aplicar** tras revisar la medición. Si te cuesta guiñar, selecciona la ceja del mismo lado y activa el guiño asistido. Para desactivar un gesto, baja su sensibilidad a cero. La lengua es experimental, necesita luz frontal y empieza desactivada.
+
+El estudio recuerda los ajustes de cada cámara en el navegador. Al hablar, el micrófono marca las vocales mientras la cámara sigue tu expresión. Si se pierde el rostro, la voz sigue funcionando.
+
 ## Calibrar el micrófono
+
+Para ajustar solo el umbral, enciende el micrófono en **Estudio** y pulsa **Calibrar · 9 s → Empezar**. Deja cuatro segundos de ruido de fondo y habla cinco segundos al volumen habitual. Se usan los niveles de sonido en memoria. Revisa la propuesta y pulsa **Aplicar**. El navegador recuerda el umbral de cada combinación de entrada y perfil. Si lo cambias a mano, vuelve a abrir la guía rápida y pulsa **Recuperar** para usar la última medición de esa combinación.
+
+### Entrenar las cinco vocales
 
 Ajusta el nivel del dispositivo a la distancia a la que vas a hablar. Desactiva el retorno de altavoces o usa auriculares. En **Voz** selecciona la entrada correcta y pulsa **Grabar calibración**. Tras la cuenta atrás, sigue el indicador sin decir el nombre de las letras.
 
@@ -118,6 +130,10 @@ La ganancia de análisis afecta a la animación. El WAV mantiene el sonido captu
 - La misma señal PCM, versión y ajustes producen las mismas decisiones por bloque. El navegador, la sala y el propio micrófono pueden cambiar el audio de una toma nueva. La velocidad del dibujo y los parpadeos automáticos también pueden variar. La clasificación de cinco vocales es una aproximación para animar, no una transcripción.
 
 ## OBS y privacidad en la edición de escritorio
+
+**Panel integrado en OBS para Windows.** Extrae el ZIP completo y abre **Configurar OBS.html** desde la carpeta extraída. La guía muestra las rutas del visor, del script y del panel. Configura la fuente y el panel una vez. En **Personajes → Voz y cámara**, selecciona las entradas que quieras usar y calíbralas. Puedes cerrar el estudio. La biblioteca y las preferencias del panel de OBS son independientes de las del estudio.
+
+**Salida del estudio abierto.** Si usas este modo, deja desactivado el seguimiento del panel integrado para que no compita por los dispositivos.
 
 Copia la dirección de **Salida OBS**. Añade **Navegador** en la escena, desactiva «Archivo local», pega http://127.0.0.1:17843/obs.html y usa un lienzo de 1080 × 1080. Ponlo sobre la captura de pantalla y escala conservando la proporción. La salida transparente no muestra los botones ni la cámara. Los fondos del estudio solo cambian la vista previa. Si ya tenías configurada la fuente de Pelusa, usa **Actualizar** en sus propiedades tras instalar esta versión.
 

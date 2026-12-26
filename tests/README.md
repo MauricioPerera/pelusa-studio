@@ -2,7 +2,7 @@
 
 Desde la carpeta raíz con Node, ejecuta `node --test tests/dsp.test.mjs tests/mixer.test.mjs tests/tracking.test.mjs`. Comprueba la identidad tras exportar PCM a WAV, la puerta de voz, el tiempo de estabilización, la validación del perfil, la prioridad por canal y los movimientos de ojos y manos.
 
-Para las pruebas de navegador instala Chrome y asegúrate de que FFmpeg esté en el PATH. Añade Playwright solo para desarrollo con `npm install --no-save --package-lock=false playwright`. Estas pruebas usan dispositivos simulados. Ejecuta los comandos desde la raíz, uno por vez.
+Para las pruebas de navegador usa Chrome o Edge y añade FFmpeg al PATH. Instala Playwright solo para desarrollo con `npm install --no-save --package-lock=false playwright@1.62.1`. Las pruebas utilizan dispositivos simulados. Ejecuta los comandos desde la raíz, uno por vez. Con Edge, define `$env:PELUSA_BROWSER='msedge'` en PowerShell.
 
 1. `node tests/recording.mjs` genera una guía sintética de doce segundos y una secuencia de las cinco vocales en WAV y MP4. Sirve para comprobar la repetibilidad del análisis. La opción adicional `--local` requiere la grabación de referencia original y su perfil privado, excluidos del repositorio.
 2. `node scripts/package.mjs --template` genera los dos ejemplos ZIP de Miso.
@@ -10,12 +10,26 @@ Para las pruebas de navegador instala Chrome y asegúrate de que FFmpeg esté en
 4. `node tests/guided.cjs` usa un micrófono simulado, descarga el WAV, lo vuelve a analizar y comprueba las 600 filas del CSV.
 5. `node tests/limits.cjs` prueba errores de permisos, grabaciones silenciosas y archivos inválidos.
 6. `node tests/flow.cjs` comprueba entradas, reproducción, perfiles y exportación e importación de personajes en una biblioteca efímera. Para incluir detección real sobre una cámara simulada, define PELUSA_TEST_FACE con la ruta de una imagen frontal de prueba. La prueba sin esa variable comprueba la cámara sin rostro.
-7. `node scripts/package.mjs --source` crea un ZIP para equipos con Node.js. Para crear la edición portátil, ejecuta `node scripts/package.mjs` con el binario oficial de Node.js 24.16.0 para Windows x64. El script comprueba su SHA-256. Los dos paquetes incluyen un perfil de voz sintético.
+7. `node scripts/package.mjs --source` crea un ZIP de escritorio para equipos con Node.js. Para la edición portátil usa el binario oficial de Node.js 24.16.0 para Windows x64 y Playwright Core 1.62.1, incluido en la dependencia de desarrollo anterior. Ejecuta `node scripts/package.mjs`. El script comprueba el SHA-256 del ejecutable, reúne los módulos Lua en un único script y añade los recursos del panel desde una lista explícita. Ambas ediciones incluyen un perfil de voz sintético.
 8. En Windows, `node tests/portable.cjs` comprueba el ZIP portátil. También acepta la ruta de un ZIP descargado como argumento. Extrae el paquete en una carpeta con espacios y tildes, arranca `Pelusa Studio.cmd` sin Node.js en el PATH y comprueba que una segunda ejecución reutilice el servidor. Usa el puerto 17865 para aislarlo de tu sesión. Comprueba la cámara, el micrófono, la demo, la salida para OBS y que el estudio solo haga peticiones locales. Para probar con Edge, define `PELUSA_BROWSER=msedge`.
 9. `node tests/motion.cjs` compara píxeles del torso y los ojos al girar y guiñar, busca recortes en posturas extremas, comprueba la demo y exporta e importa un personaje de trece piezas.
 10. `node tests/hands.cjs` alimenta una cámara simulada con fotos de referencia. Usa las imágenes right_hands.jpg, fist.jpg, victory.jpg, thumb_up.jpg y pointing_up.jpg de las [pruebas de MediaPipe](https://github.com/google-ai-edge/mediapipe/tree/master/mediapipe/tasks/testdata/vision), disponibles en `https://storage.googleapis.com/mediapipe-assets/`. Colócalas en build/ o define PELUSA_HAND_SAMPLES con la carpeta. Con PELUSA_TEST_FACE y build/pa.wav comprueba también la detección simultánea de rostro, voz y manos. Las fotos no se distribuyen.
 
-Las pruebas crean archivos transitorios en `build/`. No compartas ese directorio. Los paquetes se escriben en `dist/` y las plantillas de ejemplo en `docs/`.
+Tras generar el audio, `node tests/studio-gestures.cjs` prueba las nueve expresiones, el guiño asistido, la calibración por ojo, dos cámaras, cinco vocales simultáneas y el visor local. `node tests/studio-voice.cjs` usa dos entradas sintéticas para comprobar la guía de nueve segundos, la recuperación y la persistencia. El test del ZIP también ejecuta ambos recorridos sobre los archivos extraídos y comprueba el controlador y la guía de OBS.
+
+Para probar además los procesos desde LuaJIT en Windows, instala Python 3 para desarrollo y define `$env:PELUSA_OBS_LUA='C:\Program Files\obs-studio\bin\64bit\lua51.dll'` con la ruta del motor de tu instalación antes de ejecutar `node tests/portable.cjs`. La comprobación usa una carpeta de prueba con tildes y no inicia OBS ni accede a la colección del usuario.
+
+Las pruebas crean archivos transitorios en `build/`. No compartas ese directorio. Los paquetes se escriben en `dist/` (o la carpeta que indiques con `PELUSA_DIST`) y las plantillas de ejemplo en `docs/`.
+
+## Panel Personajes de OBS en Windows
+
+Sigue la [guía de pruebas del controlador local](../obs/README.md#prueba-sin-utilizar-dispositivos-reales) para preparar la copia de prueba en `build/pelusa-obs`. Ejecuta `node tests/obs-panel.cjs` para probar la galería y los controles de voz y cámara. Tras generar el audio sintético con `node tests/recording.mjs`, ejecuta `node tests/obs-inputs.cjs` para comprobar el cambio de entradas y el umbral de la boca sin usar dispositivos reales.
+
+Usa `node --test tests/obs-calibration.test.cjs` para validar el cálculo y la gestión de mediciones interrumpidas. Ejecuta `node tests/obs-calibration.cjs` para recorrer la guía de nueve segundos en el panel preparado, alternar dos entradas calibradas y recuperar un valor tras modificarlo a mano. Con Lua 5.1 o LuaJIT, `lua tests/obs-microphones.lua` prueba el código de persistencia, la migración y la separación de perfiles entre colecciones.
+
+Usa `node --test tests/obs-camera.test.mjs` para verificar el centrado, los valores de cada párpado antes y después del ajuste, el rechazo de parpadeos en la guía y las interrupciones. Ejecuta `node tests/obs-camera.cjs` para probar los dos guiños en el panel preparado, incluida la confirmación individual, la repetición, el cambio de cámara y la cancelación. `lua tests/obs-microphones.lua` también comprueba la migración del valor compartido de guiños, la recuperación de los tres porcentajes por cámara y el centrado temporal.
+
+Usa `node --test tests/obs-expressions.test.mjs` para probar la guía de gestos con señales sintéticas, la mezcla con las vocales y la validación de perfiles. Con la copia de prueba, ejecuta `node tests/obs-expressions.cjs` para recorrer el panel y `node tests/obs-expression-render.cjs` para generar diez poses de Pelusa, Miso y Nube en el visor. `lua tests/obs-microphones.lua` verifica la persistencia de cada gesto tras cambiar de cámara y al volver a cargar la colección.
 
 ## Web de GitHub Pages
 

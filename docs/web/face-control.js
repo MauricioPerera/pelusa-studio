@@ -26,8 +26,8 @@ export function faceControl(createFilter){
   function onEyes(left,right){
     wink={left:Math.round(left*100),right:Math.round(right*100)}
   }
-  function configure({head=100,eyes=100,eyeLeft=eyes,eyeRight=eyes,center=0},now){
-    settings={head:head/100,eyeLeft:eyeLeft/100,eyeRight:eyeRight/100,onEyes}
+  function configure({head=100,eyes=100,eyeLeft=eyes,eyeRight=eyes,center=0,mirror=true},now){
+    settings={head:head/100,eyeLeft:eyeLeft/100,eyeRight:eyeRight/100,mirror,onEyes}
     if(center===request)return
     request=center
     started=now

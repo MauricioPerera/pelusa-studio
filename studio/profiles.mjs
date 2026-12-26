@@ -23,14 +23,26 @@ export function setupProfiles(devices,onChange){
     }catch{/* Ignore incomplete settings from earlier versions. */}
   }
   const assignment=new Map(Object.entries(data.assignment||{}))
+  const levels=new Map()
+  const valid=t=>Number.isInteger(t)&&t>=-76&&t<=-8
+  for(const [key,value] of Object.entries(data.levels||{})){
+    if(valid(value?.threshold))levels.set(key,{threshold:value.threshold,
+      calibrated:valid(value.calibrated)?value.calibrated:null})
+  }
   const input=()=>devices.id('audio')||'system'
   const selected=()=>entries.has(assignment.get(input()))?assignment.get(input()):'default'
   let active=selected(),pending=null
-  const current=()=>entries.get(active).p
+  // Two microphones may share a vowel model without sharing a noise gate.
+  const slot=()=>JSON.stringify([input(),active])
+  const current=()=>{
+    const p=entries.get(active).p
+    const threshold=levels.get(slot())?.threshold??p.settings.threshold
+    return {...p,settings:{...p.settings,threshold}}
+  }
   const ui=$('#profileName')
   function save(){
     assignment.set(input(),active)
-    store.set('profiles',{entries:Object.fromEntries(entries),assignment:Object.fromEntries(assignment)})
+    store.set('profiles',{entries:Object.fromEntries(entries),assignment:Object.fromEntries(assignment),levels:Object.fromEntries(levels)})
   }
   function display(){
     const p=current()
@@ -50,8 +62,11 @@ export function setupProfiles(devices,onChange){
     for(const g of document.querySelectorAll('.gate'))g.style.left=((p.settings.threshold+80)/80*100)+'%'
     onChange(p)
   }
-  function update(key,value){
-    current().settings[key]=value
+  function update(key,value,calibrated=false){
+    if(key==='threshold'){
+      if(!valid(value))return
+      levels.set(slot(),{threshold:value,calibrated:calibrated?value:levels.get(slot())?.calibrated??null})
+    }else entries.get(active).p.settings[key]=value
     display()
     save()
   }
@@ -66,8 +81,10 @@ export function setupProfiles(devices,onChange){
   $('#sensitivity').oninput=e=>update('threshold',-e.target.valueAsNumber)
   ui.onchange=()=>{active=ui.value;display();save()}
   $('#resetSettings').onclick=()=>{
-    current().settings={...entries.get(active).baseline}
-    display();save();toast('Ajustes originales del perfil restaurados.')
+    const entry=entries.get(active)
+    entry.p.settings={...entry.baseline,threshold:entry.p.settings.threshold}
+    update('threshold',entry.baseline.threshold)
+    toast('Ajustes originales del perfil restaurados.')
   }
   function unique(name){
     const names=[...entries.values()].map(e=>e.p.name)
@@ -113,5 +130,6 @@ export function setupProfiles(devices,onChange){
     }catch(e){toast(e instanceof SyntaxError?'El archivo no contiene un perfil JSON válido.':e.message)}
   }
   display()
-  return {current,apply:p=>nameProfile(p,'Mi voz'),deviceChanged(){active=selected();display()}}
+  return {current,apply:p=>nameProfile(p,'Mi voz'),deviceChanged(){active=selected();display()},
+    lastCalibration:()=>levels.get(slot())?.calibrated,calibrate:value=>update('threshold',value,true)}
 }

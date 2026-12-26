@@ -18,6 +18,9 @@ node_modules/
 *.mp4
 *.voz.json
 /obs-check.png
+/obs/library/
+/obs/panel-state.json*
+/obs/panel-session.js*
 
 # Archivos del prototipo local anteriores a Studio.
 /camera.js

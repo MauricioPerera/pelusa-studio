@@ -25,14 +25,17 @@ await build(sheet,'docs/Miso-IA.zip')
 if(!process.argv.includes('--template')){
  const portable=!process.argv.includes('--source')
  const release=new JSZip()
- const put=(file,data)=>release.file((portable?'app/':'')+file,data,stamp)
+ const releaseStamp={...stamp,date:new Date('2026-12-26T12:00:00Z')}
+ const put=(file,data)=>release.file((portable?'app/':'')+file,data,releaseStamp)
  const include=file=>put(file,read(file))
  const walk=(dir,ext)=>fs.readdirSync(dir).filter(file=>ext.test(file)).sort().forEach(file=>include(join(dir,file).replaceAll('\\','/')))
- release.file('LICENSE',read('LICENSE'),stamp)
+ release.file('LICENSE',read('LICENSE'),releaseStamp)
  for(const file of ['server.cjs','studio-launch.cjs','index.html','obs.html','vision-local.js',
    'puppet-closed.png','blink.png','neutral.png','a.png','e.png','i.png','o.png','u.png'])include(file)
  for(const file of files)include(folder+file)
  for(const doc of ['CREAR-PERSONAJE.md','GUIA.md','Miso.zip','Miso-IA.zip','demo.webp'])include('docs/'+doc)
+ for(const file of ['expression-core.js','expression-signal.js','face-control.js','voice-guide.js'])include('docs/web/'+file)
+ include('examples/Nube.zip')
  walk('vendor',/\.(txt|md|svg|js)$/)
  include('vendor/hand_landmarker.task')
  include('studio/manos.png')
@@ -44,13 +47,19 @@ if(!process.argv.includes('--template')){
    const hash=createHash('sha256').update(exe).digest('hex')
    if(hash!=='b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3')throw Error('Use el binario oficial Node 24.16.0 win-x64 o --source.')
    put('runtime/node.exe',exe)
-   for(const file of ['Pelusa Studio.cmd','LEEME.txt']){
+   const {controllerFiles}=await import('../obs/stage.cjs')
+   for(const [name,bytes] of controllerFiles())put('obs/'+name,bytes)
+   include('obs/README.md')
+   for(const match of read('obs/README.md').toString().matchAll(/\(\.\.\/(examples\/[a-zA-Z0-9-]+\.png)\)/g))include(match[1])
+   for(const file of ['Pelusa Studio.cmd','LEEME.txt','Configurar OBS.html']){
      const contents=fs.readFileSync('scripts/windows/'+file,'utf8').replace(/\r?\n/g,'\r\n')
-     release.file(file,contents,stamp)
+     release.file(file,contents,releaseStamp)
    }
  }else{
    for(const file of ['Pelusa Studio.cmd','Pelusa OBS.cmd','README.md'])include(file)
+   include('obs/winks.js')
  }
- fs.mkdirSync('dist',{recursive:true})
- await build(release,portable?'dist/Pelusa-Studio-Windows-x64.zip':'dist/Pelusa-Studio-fuentes.zip')
+ const distribution=process.env.PELUSA_DIST||'dist'
+ fs.mkdirSync(distribution,{recursive:true})
+ await build(release,join(distribution,portable?'Pelusa-Studio-Windows-x64.zip':'Pelusa-Studio-fuentes.zip'))
 }

@@ -5,3 +5,4 @@
 - JSZip 3.10.1. [Repositorio](https://github.com/Stuk/jszip) · [Licencia MIT](JSZip-LICENSE.md)
 - Selección de iconos Lucide empaquetados en icons.svg. [Repositorio](https://github.com/lucide-icons/lucide) · [Licencia](Lucide-LICENSE.txt)
 - Node.js 24.16.0 para Windows x64 en la distribución portátil. [Distribución oficial](https://nodejs.org/dist/v24.16.0/) · [Licencias](Node-LICENSE.txt)
+- Playwright Core 1.62.1 de Microsoft para controlar Edge desde OBS. La edición portátil incluye el motor y sus avisos en `app/obs/node_modules/playwright-core/`, sin los instaladores de navegadores. [Repositorio](https://github.com/microsoft/playwright) · [Licencia Apache 2.0](https://github.com/microsoft/playwright/blob/v1.62.1/LICENSE)

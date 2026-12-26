@@ -27,7 +27,7 @@ const voice=setupVoice(devices,actor,(v,active)=>{
   motion=v.motion
   refresh()
 })
-setupCamera(devices,f=>{face=f;refresh()})
+setupCamera(devices,f=>{face=f;refresh()},()=>manual||voiceKey)
 const characters=setupCharacters(actor,()=>{voice.refresh();refresh()})
 characters.refresh()
 function selectPage(){

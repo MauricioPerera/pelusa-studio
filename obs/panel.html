@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; img-src file: blob:; connect-src http://127.0.0.1:*; style-src file:; base-uri 'none'; form-action 'none'">
+  <title>Personajes · Pelusa Studio</title>
+  <link rel="stylesheet" href="./panel.css">
+  <script src="./calibration.js" defer></script>
+  <script src="./winks.js" defer></script>
+  <script src="./motion.js" defer></script>
+  <script src="./expressions.js" defer></script>
+  <script src="./expression-panel.js" defer></script>
+  <script src="./panel.js" defer></script>
+</head>
+<body>
+  <header id="catalog-bar">
+    <div id="status" role="status"><i></i><span>Conectando…</span></div>
+    <button id="add" type="button" disabled title="Importar un ZIP de Pelusa Studio" aria-label="Importar ZIP">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>
+      <span>Importar ZIP</span>
+    </button>
+    <input type="file" accept=".zip,application/zip" id="zip" hidden>
+    <button id="expressions-open" type="button" aria-label="Expresiones" aria-controls="expressions" aria-expanded="false" title="Expresiones">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.4"/><path d="M6 6.5v1m6-1v1m-6 3q3 4 6 0"/></svg>
+      <span>Expresiones</span>
+    </button>
+    <button id="settings" type="button" aria-controls="inputs" aria-expanded="false" title="Voz y cámara" aria-label="Voz y cámara">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h3m4 0h7M2 13h7m4 0h3"/><circle cx="7" cy="5" r="2"/><circle cx="11" cy="13" r="2"/></svg>
+      <span>Voz y cámara</span>
+    </button>
+  </header>
+  <header id="inputs-bar" hidden>
+    <button id="back" type="button" aria-label="Volver a Personajes" title="Volver a Personajes">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8 3 2 9l6 6M2 9h14"/></svg>
+      <span>Personajes</span>
+    </button>
+    <span id="save-status" role="status"></span>
+    <button id="reset-expression" type="button" title="Restablecer solo este gesto" aria-label="Restablecer solo este gesto" hidden>
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4v5h5M3.4 8.5a6 6 0 1 1 1.5 5"/></svg>
+      <span>Restablecer</span>
+    </button>
+    <button id="reset-motion" type="button" aria-label="Restablecer el movimiento y los dos ojos al 100 %" title="Restablecer el movimiento y los dos ojos al 100 %" hidden>
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4v5h5M3.4 8.5a6 6 0 1 1 1.5 5"/></svg>
+      <span>Restablecer</span>
+    </button>
+    <button id="scan" type="button" title="Actualizar dispositivos" aria-label="Actualizar dispositivos">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M15 8a6 6 0 1 0-1 4M11 7h5V2"/></svg>
+    </button>
+  </header>
+  <input type="search" id="search" aria-label="Buscar personaje" placeholder="Buscar personaje" autocomplete="off" hidden>
+  <div id="notice" role="alert" hidden></div>
+  <section id="inputs" aria-label="Voz y cámara" hidden>
+    <section id="expressions" aria-label="Expresiones" hidden>
+      <div id="expression-top">
+        <canvas aria-hidden="true" id="expression-face" width="184" height="174"></canvas>
+        <div id="expression-summary">
+          <div id="expression-device"></div>
+          <select id="expression-choice" aria-label="Expresión para calibrar"></select>
+          <div id="expression-step" role="status" hidden></div>
+          <div id="expression-readout">
+            <span id="expression-state"></span>
+            <span id="expression-value"></span>
+          </div>
+          <div id="expression-meter" aria-hidden="true"><i></i><b></b></div>
+        </div>
+      </div>
+      <div id="expression-controls">
+        <div id="expression-slider">
+          <label for="expression-gain">Sensibilidad</label>
+          <input id="expression-gain" type="range" min="0" max="200" step="5" value="100">
+          <output id="expression-percent" for="expression-gain"></output>
+          <button type="button" id="expression-calibrate">Calibrar</button>
+        </div>
+        <label id="expression-link" hidden><input id="expression-assist" type="checkbox"><span></span></label>
+        <p id="expression-help"></p>
+      </div>
+      <div id="expression-guide" hidden>
+        <div id="expression-progress" aria-hidden="true"><i></i></div>
+        <p id="expression-prompt"></p>
+        <div id="expression-actions">
+          <button id="expression-cancel" type="button">Cancelar</button>
+          <button id="expression-retry" type="button" hidden>Repetir</button>
+          <button id="expression-apply" type="button" hidden>Aplicar</button>
+        </div>
+      </div>
+    </section>
+    <div id="input-controls">
+    <div class="device">
+      <div class="caption mic-caption">
+        <label for="microphone">Micrófono</label>
+        <span id="mic-profile" hidden></span>
+        <button id="restore-level" type="button" hidden></button>
+        <span class="device-state" id="audio-state"></span>
+      </div>
+      <select id="microphone" aria-describedby="audio-state mic-profile" disabled></select>
+      <div id="meter" title="El nivel del micrófono debe cruzar la marca para abrir la boca.">
+        <span id="signal"></span><i id="threshold"></i>
+      </div>
+    </div>
+    <div class="sensitivity">
+      <label for="sensitivity">Sensibilidad</label>
+      <input id="sensitivity" type="range" min="0" max="100" step="1" value="50" disabled aria-describedby="volume-hint">
+      <output for="sensitivity" id="percent">50 %</output>
+      <button id="calibrate" type="button" disabled aria-label="Calibrar micrófono" aria-controls="calibration" aria-describedby="volume-hint">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 8v2M5.5 5v8M9 2v14M12.5 6v6M16 8v2"/></svg>
+        Calibrar
+      </button>
+    </div>
+    <p id="volume-hint">La boca se abre cuando la voz supera la marca blanca.</p>
+    <div class="device">
+      <div class="caption">
+        <label for="camera">Cámara</label>
+        <span class="device-state" id="video-state"></span>
+      </div>
+      <div class="camera-row">
+        <select id="camera" aria-describedby="video-state" disabled></select>
+        <button id="tune-camera" type="button" aria-label="Calibrar cámara" title="Calibrar cámara" aria-controls="motion" disabled>
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 2H2v4m10-4h4v4M6 16H2v-4m10 4h4v-4"/><circle cx="9" cy="9" r="3.5"/></svg>
+          <span>Calibrar<span class="camera-suffix"> cámara</span></span>
+        </button>
+      </div>
+    </div>
+    </div>
+    <section id="motion" aria-label="Calibración de cámara" hidden>
+      <div id="motion-top">
+        <svg id="motion-preview" viewBox="0 0 88 78" aria-hidden="true">
+          <path class="corners" d="M6 22V9h13m50 0h13v13M6 56v13h13m50 0h13V56"/>
+          <circle class="halo" cx="44" cy="39" r="29"/>
+          <g id="mini-head">
+            <rect x="23" y="19" width="42" height="40" rx="18"/>
+            <g id="mini-eyes">
+              <ellipse id="mini-left" cx="36" cy="37" rx="3.4" ry="5.6"/>
+              <ellipse id="mini-right" cx="52" cy="37" rx="3.4" ry="5.6"/>
+              <path d="M40 46q4 4 8 0"/>
+            </g>
+          </g>
+        </svg>
+        <div id="motion-summary">
+          <div id="motion-device"></div>
+          <div id="motion-state" role="status"></div>
+          <button id="center-head" type="button">Centrar cabeza</button>
+          <p id="wink-tip" hidden></p>
+        </div>
+      </div>
+      <div id="motion-progress" aria-hidden="true" hidden><i></i></div>
+      <div id="motion-controls">
+        <div class="motion-row">
+          <label for="motion-head">Movimiento</label>
+          <input id="motion-head" type="range" min="0" max="160" step="5" value="100" aria-label="Movimiento de cabeza">
+          <output for="motion-head" id="head-value">100 %</output>
+        </div>
+        <div class="motion-row eyelid">
+          <label for="motion-left">Ojo izquierdo</label>
+          <input id="motion-left" type="range" min="60" max="250" step="5" value="100" aria-label="Sensibilidad del guiño izquierdo">
+          <output for="motion-left" id="left-value">100 %</output>
+          <button id="test-left" type="button" aria-label="Calibrar ojo izquierdo" title="Calibrar ojo izquierdo">Calibrar</button>
+        </div>
+        <div class="motion-row eyelid">
+          <label for="motion-right">Ojo derecho</label>
+          <input id="motion-right" type="range" min="60" max="250" step="5" value="100" aria-label="Sensibilidad del guiño derecho">
+          <output for="motion-right" id="right-value">100 %</output>
+          <button id="test-right" type="button" aria-label="Calibrar ojo derecho" title="Calibrar ojo derecho">Calibrar</button>
+        </div>
+        <p id="motion-hint"></p>
+      </div>
+      <div id="wink-guide" hidden>
+        <div id="wink-levels" aria-hidden="true">
+          <div>Ojo izquierdo<span><i id="strength-left"></i></span></div>
+          <div>Ojo derecho<span><i id="strength-right"></i></span></div>
+        </div>
+        <div id="wink-actions">
+          <button id="wink-cancel" type="button">Cancelar</button>
+          <button id="wink-retry" type="button" hidden>Repetir</button>
+          <button id="wink-apply" type="button" hidden>Aplicar</button>
+        </div>
+      </div>
+    </section>
+    <section id="calibration" aria-label="Calibración del micrófono" hidden>
+      <div id="cal-intro">
+        <div id="cal-clock" aria-hidden="true">
+          <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle id="cal-ring" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="100"/></svg>
+          <b id="cal-seconds"></b>
+        </div>
+        <div id="cal-phase"></div>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <h2 id="cal-title"></h2>
+          <p id="cal-tip"></p>
+        </div>
+      </div>
+      <dl id="cal-results" hidden>
+        <div><dt>Fondo</dt><dd id="cal-noise"></dd></div>
+        <div><dt>Voz</dt><dd id="cal-voice"></dd></div>
+        <div><dt>Umbral</dt><dd id="cal-threshold"></dd></div>
+      </dl>
+      <div id="cal-meter" aria-hidden="true">
+        <div><span id="cal-signal"></span><i id="cal-mark"></i></div>
+        <span id="cal-db"></span>
+      </div>
+      <div id="cal-actions">
+        <span id="cal-privacy">Solo se miden niveles</span>
+        <button id="cal-cancel" type="button">Cancelar</button>
+        <button id="cal-undo" type="button" hidden>Deshacer</button>
+        <button id="cal-retry" type="button" hidden>Repetir</button>
+        <button id="cal-done" type="button" hidden>Listo</button>
+      </div>
+    </section>
+  </section>
+  <main aria-label="Personajes">
+    <div id="grid"></div>
+    <p id="empty" hidden>No hay coincidencias.</p>
+  </main>
+  <template id="tile">
+    <button class="actor" type="button" aria-pressed="false">
+      <span class="portrait"><span class="initial" aria-hidden="true"></span><img alt="" draggable="false"></span>
+      <span class="name"></span>
+    </button>
+  </template>
+</body>
+</html>

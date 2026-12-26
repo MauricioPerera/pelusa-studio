@@ -3,17 +3,19 @@ import {deviceMessage} from './devices.mjs'
 import {loadFace,handDetector} from './vision.mjs'
 import {measureFace,faceFilter,handFilter} from './tracking.mjs'
 import {motionControls} from './motion-controls.mjs'
+import {faceControl} from '../docs/web/face-control.js'
 
-export function setupCamera(devices,sendFace){
+export function setupCamera(devices,sendFace,voice){
   const toggle=$('#camera'),center=$('#center'),status=$('#camStatus')
   const video=document.createElement('video')
   video.muted=true
   video.playsInline=true
-  const faces=faceFilter(),hands=handFilter()
+  const faces=faceControl(faceFilter),hands=handFilter()
   let tracker,loading,capture,frame,lastTime=-1,lastSeen=0,session=0,ready=false
   let face=null,preview=null,model='idle',sending=false
-  const {options,report}=motionControls(change,pose=>{preview=pose;publish()})
-  let mirrored=options.mirror
+  const tools=motionControls(change,pose=>{preview=pose;publish()},devices.id('video'))
+  const {options,report}=tools
+  let mirrored=options.mirror,alignment=0,centering=false,messageUntil=0
   const handTracker=handDetector(
     (found,mirror,now)=>{
       if(ready&&options.hands&&mirror===options.mirror){
@@ -35,10 +37,12 @@ export function setupCamera(devices,sendFace){
     report(face,slots,model)
   }
   function change(){
+    faces.configure({...options,center:alignment},performance.now())
     if(options.mirror!==mirrored){
       mirrored=options.mirror
       hands.reset()
-      faces.lost()
+      faces.update(null,performance.now())
+      face=null
     }
     if(!options.hands){
       hands.reset()
@@ -49,8 +53,12 @@ export function setupCamera(devices,sendFace){
   }
   function neutral(reset){
     face=null
-    if(reset)faces.reset()
-    else faces.lost()
+    if(reset){
+      faces.reset()
+      alignment=messageUntil=0
+      centering=false
+    }
+    tools.lost()
     center.disabled=true
   }
   function off(message='Cámara apagada'){
@@ -72,8 +80,10 @@ export function setupCamera(devices,sendFace){
     publish()
   }
   center.onclick=()=>{
-    neutral(true)
-    status.textContent='Mira al frente con los ojos abiertos…'
+    centering=true
+    center.disabled=true
+    faces.configure({...options,center:++alignment},performance.now())
+    status.textContent='Mira al frente y mantén los ojos abiertos…'
     status.className='status'
     lastSeen=performance.now()
     publish()
@@ -84,13 +94,26 @@ export function setupCamera(devices,sendFace){
       if(video.readyState>=2&&video.currentTime!==lastTime){
         lastTime=video.currentTime
         handTracker.sample(video,now,options.mirror)
-        const raw=measureFace(tracker.detectForVideo(video,now),video.videoWidth/video.videoHeight)
+        const result=tracker.detectForVideo(video,now)
+        const raw=measureFace(result,video.videoWidth/video.videoHeight)
+        const data=faces.update(raw,now)
+        const next=tools.sample(data,video,result,now,voice())
+        if(centering){
+          const {phase,progress}=data.alignment
+          if(phase==='done'||phase==='timeout'){
+            centering=false
+            messageUntil=now+2200
+            status.textContent=phase==='done'?'Cabeza centrada':'No se pudo centrar. Se conservó el centro anterior.'
+            status.className=phase==='done'?'status ok':'status dangerText'
+          }else status.textContent=phase==='hold'?'Mantén la cabeza quieta · '+progress+' %':
+            phase==='search'?'Mira al frente para centrar…':'Mantén los dos ojos abiertos…'
+        }
         if(raw){
           lastSeen=now
-          face=faces.update(raw,options)
-          center.disabled=!face
+          face=next
+          center.disabled=centering||!face
           const text=face?'Siguiendo tu rostro':'Mira al frente con los ojos abiertos…'
-          if(status.textContent!==text){
+          if(!centering&&now>=messageUntil&&status.textContent!==text){
             status.textContent=text
             status.className=face?'status ok':'status'
           }
@@ -98,8 +121,10 @@ export function setupCamera(devices,sendFace){
       }
       if(now-lastSeen>450){
         if(face)neutral(false)
-        if(status.className!=='status')status.className='status'
-        if(!status.textContent.startsWith('Buscando'))status.textContent='Buscando rostro · Mira a la cámara'
+        if(!centering&&now>=messageUntil){
+          if(status.className!=='status')status.className='status'
+          if(!status.textContent.startsWith('Buscando'))status.textContent='Buscando rostro · Mira a la cámara'
+        }
       }
       publish()
       frame=setTimeout(tick,Math.max(9,32-(performance.now()-now)))
@@ -142,11 +167,12 @@ export function setupCamera(devices,sendFace){
       status.className='status dangerText'
     }
   }
-  devices.change('video',()=>{
-    if(toggle.getAttribute('aria-checked')==='true'){
-      off()
-      toggle.onclick()
-    }
+  devices.change('video',id=>{
+    const active=toggle.getAttribute('aria-checked')==='true'
+    if(active)off()
+    tools.load(id)
+    if(active)toggle.onclick()
+    else change()
   })
   window.addEventListener('pagehide',()=>{preview=null;off()})
   publish()
